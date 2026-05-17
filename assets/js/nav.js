@@ -1,15 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const links = [
-        { label: 'Home', href: 'index.html' },
-        { label: 'Beginners', href: 'Beginners.html' },
-        { label: 'Experts', href: 'Experts.html' },
-        { label: 'Shops', href: 'Shops.html' },
-        { label: 'Login', href: 'login.html' },
-        { label: 'Register', href: 'register.html' },
-    ];
-
+    const inBackend = window.location.pathname.includes('/backend/');
+    const statusUrl = inBackend ? 'session_status.php' : '../backend/session_status.php';
     const currentPage = window.location.pathname.split('/').pop().toLowerCase();
     const navContainer = document.getElementById('navbar-container');
+
     if (!navContainer) {
         return;
     }
@@ -19,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const logo = document.createElement('div');
     logo.className = 'logo';
-    logo.textContent = "Kate's Aquatics";
+    logo.textContent = 'Bike Registry';
     nav.appendChild(logo);
 
     const button = document.createElement('button');
@@ -31,29 +25,78 @@ document.addEventListener('DOMContentLoaded', () => {
     const linkset = document.createElement('div');
     linkset.id = 'linkset';
     linkset.className = 'links';
-
-    links.forEach((link) => {
-        const anchor = document.createElement('a');
-        anchor.href = link.href;
-        anchor.textContent = link.label;
-        const normalizedHref = link.href.toLowerCase();
-        if (
-            normalizedHref === currentPage ||
-            (normalizedHref === 'shops.html' && currentPage.includes('shops'))
-        ) {
-            anchor.className = 'active';
-        }
-        linkset.appendChild(anchor);
-    });
-
-    if (currentPage === 'dashboard_jwt.html') {
-        const logoutAnchor = document.createElement('a');
-        logoutAnchor.href = '#';
-        logoutAnchor.id = 'logoutLink';
-        logoutAnchor.textContent = 'Logout';
-        linkset.appendChild(logoutAnchor);
-    }
-
     nav.appendChild(linkset);
     navContainer.appendChild(nav);
+
+    function setLinks(links) {
+        linkset.innerHTML = '';
+        links.forEach((link) => {
+            const anchor = document.createElement('a');
+            anchor.href = link.href;
+            anchor.textContent = link.label;
+            const targetPage = link.href.split('/').pop().toLowerCase();
+            if (targetPage === currentPage) {
+                anchor.className = 'active';
+            }
+            linkset.appendChild(anchor);
+        });
+    }
+
+    function showDefaultLinks() {
+        setLinks([
+            { label: 'Home', href: inBackend ? '../frontend/index.html' : 'index.html' },
+            { label: 'Register', href: inBackend ? '../frontend/register.html' : 'register.html' },
+            { label: 'Login', href: inBackend ? '../frontend/login.html' : 'login.html' }
+        ]);
+    }
+
+    function showOwnerLinks() {
+        setLinks([
+            { label: 'Home', href: inBackend ? '../frontend/index.html' : 'index.html' },
+            { label: 'My Bikes', href: inBackend ? 'owner_dashboard.php' : '../backend/owner_dashboard.php' },
+            { label: 'Logout', href: inBackend ? 'logout.php' : '../backend/logout.php' }
+        ]);
+    }
+
+    function showAdminLinks() {
+        setLinks([
+            { label: 'Home', href: inBackend ? '../frontend/index.html' : 'index.html' },
+            { label: 'Admin Panel', href: inBackend ? '../frontend/admin.html' : 'admin.html' },
+            { label: 'Logout', href: inBackend ? 'logout.php' : '../backend/logout.php' }
+        ]);
+    }
+
+    function showOfficerLinks() {
+        setLinks([
+            { label: 'Home', href: inBackend ? '../frontend/index.html' : 'index.html' },
+            { label: 'Officer Dashboard', href: inBackend ? 'officer.php' : '../backend/officer.php' },
+            { label: 'Logout', href: inBackend ? 'logout.php' : '../backend/logout.php' }
+        ]);
+    }
+
+    fetch(statusUrl, { method: 'GET', credentials: 'same-origin' })
+        .then(response => response.json())
+        .then((data) => {
+            if (!data.logged_in) {
+                showDefaultLinks();
+                return;
+            }
+
+            switch (data.user_type) {
+                case 'owner':
+                    showOwnerLinks();
+                    break;
+                case 'admin':
+                    showAdminLinks();
+                    break;
+                case 'officer':
+                    showOfficerLinks();
+                    break;
+                default:
+                    showDefaultLinks();
+            }
+        })
+        .catch(() => {
+            showDefaultLinks();
+        });
 });

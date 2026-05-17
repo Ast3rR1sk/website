@@ -9,7 +9,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $remember = isset($_POST['remember']) ? true : false;
 
-    // Validate input
     if (empty($email) || empty($password)) {
         echo json_encode([
             'success' => false,
@@ -26,34 +25,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Check if user exists
-    $stmt = $conn->prepare("SELECT id, username, password_hash FROM users WHERE email = ?");
-    if (!$stmt) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Database error: ' . $conn->error
-        ]);
-        exit;
+    $roles = [
+        [
+            'table' => 'tblAdmin',
+            'id' => 'AdminID',
+            'redirect' => '../frontend/admin.html',
+            'role' => 'admin'
+        ],
+        [
+            'table' => 'tblOfficer',
+            'id' => 'OfficerID',
+            'redirect' => '../backend/officer.php',
+            'role' => 'officer'
+        ],
+        [
+            'table' => 'tblOwner',
+            'id' => 'OwnerID',
+            'redirect' => '../backend/owner_dashboard.php',
+            'role' => 'owner'
+        ]
+    ];
+
+    $user = null;
+    $role = null;
+    $redirect = null;
+
+    foreach ($roles as $roleConfig) {
+        if ($roleConfig['role'] === 'officer') {
+            $stmt = $conn->prepare("SELECT {$roleConfig['id']} AS id, Fname, Lname, Password, MustResetPassword AS must_reset FROM {$roleConfig['table']} WHERE Email = ?");
+        } else {
+            $stmt = $conn->prepare("SELECT {$roleConfig['id']} AS id, Fname, Lname, Password FROM {$roleConfig['table']} WHERE Email = ?");
+        }
+        if (!$stmt) {
+            continue;
+        }
+        $stmt->bind_param('s', $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        if ($result && $result->num_rows > 0) {
+            $user = $result->fetch_assoc();
+            $user['must_reset'] = $user['must_reset'] ?? false;
+            $role = $roleConfig['role'];
+            $redirect = $roleConfig['redirect'];
+            $stmt->close();
+            break;
+        }
+        $stmt->close();
     }
 
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    if ($result->num_rows === 0) {
+    if (!$user) {
         echo json_encode([
             'success' => false,
             'message' => 'Email not found. Please register first.'
         ]);
-        $stmt->close();
         exit;
     }
 
-    $user = $result->fetch_assoc();
-    $stmt->close();
-
-    // Verify password
-    if (!password_verify($password, $user['password_hash'])) {
+    if (!password_verify($password, $user['Password'])) {
         echo json_encode([
             'success' => false,
             'message' => 'Invalid password'
@@ -61,12 +89,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Login successful
+    if ($role === 'officer' && $user['must_reset']) {
+        $redirect = '../backend/officer_reset_password.php';
+    }
+
+    $_SESSION['user_type'] = $role;
     $_SESSION['user_id'] = $user['id'];
-    $_SESSION['username'] = $user['username'];
+    $_SESSION['user_name'] = $user['Fname'] . ' ' . $user['Lname'];
     $_SESSION['email'] = $email;
 
-    // Remember me functionality
     if ($remember) {
         setcookie('remember_email', $email, time() + (30 * 24 * 60 * 60), '/');
     }
@@ -74,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     echo json_encode([
         'success' => true,
         'message' => 'Login successful!',
-        'redirect' => 'dashboard.php'
+        'redirect' => $redirect
     ]);
 } else {
     echo json_encode([

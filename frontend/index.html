@@ -1,111 +1,148 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Kate's Aquatics Homepage</title>
+    <title>Bike Registry</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="../assets/css/fonts.css">
     <link rel="stylesheet" href="../assets/css/stylesheet.css">
-    
-    <link href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap" rel="stylesheet">    
+    <link href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <style>
+        .hero-main {
+            min-height: 75vh;
+            background: linear-gradient(135deg, #0f1f2f, #163d56);
+            color: #f4f7fb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 1rem;
+        }
+
+        .hero-content h1 {
+            font-family: 'Odibee Sans', cursive;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: #d9e9f2;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .button-6 {
+            padding: 0.9rem 1.8rem;
+            border: none;
+            border-radius: 999px;
+            background-color: #a0d2db;
+            color: #0f1f2f;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: background-color 0.3s;
+        }
+
+        .button-6:hover {
+            background-color: #729eb3;
+        }
+
+        .features {
+            padding: 3rem 1rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .features h2 {
+            text-align: center;
+            font-family: 'Odibee Sans', cursive;
+            color: #0f1f2f;
+            margin-bottom: 1rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 12px 30px rgba(15, 31, 47, 0.08);
+        }
+
+        .feature-card h3 {
+            margin-top: 0;
+            color: #163d56;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .feature-card p {
+            margin: 0.75rem 0 0;
+            color: #4a5568;
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+        }
+    </style>
 </head>
 <body>
     <div id="navbar-container"></div>
+
     <div class="hero-main">
-        <div class="hero-overlay"></div>
         <div class="hero-content">
-            <h1>Welcome to Kate's Aquatics.</h1>
-            <hr>
-            <p>Where to next?</p>
-            <div style="flex: content;">
-                <button onclick="window.location.href='Beginners.html'" class="button-6">Beginners</button>
-                <button onclick="window.location.href='Shops.html'" class="button-6">Shops</button>
-                <button onclick="window.location.href='Experts.html'" class="button-6">Experts</button>
+            <h1>Bike Registry</h1>
+            <p>Register your bicycle, manage ownership, and track reports from a single secure owner dashboard. Start by creating an account or logging in to manage your bikes.</p>
+            <div class="hero-actions">
+                <button onclick="window.location.href='register.html'" class="button-6">Register</button>
+                <button onclick="window.location.href='login.html'" class="button-6">Login</button>
             </div>
         </div>
     </div>
 
-    <div class="carousel">
-        <div class="carousel-inner">
-            <input class="carousel-open" type="radio" id="carousel-1" name="carousel" aria-hidden="true" hidden="" checked="checked">
-            <div class="carousel-item">
-                <img src="../assets/images/fish-blue+yellow.png">
+    <section class="features">
+        <h2>What your Bike Registry can do</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>Owner Management</h3>
+                <p>Create a secure owner profile, login, and manage your registered bikes at anytime.</p>
             </div>
-            <input class="carousel-open" type="radio" id="carousel-2" name="carousel" aria-hidden="true" hidden="">
-            <div class="carousel-item">
-                <img src="../assets/images/fish-blue.png">
+            <div class="feature-card">
+                <h3>Bike Details</h3>
+                <p>Add your bike with make, model, wheel size, gears, and other important details for recovery and maintenance.</p>
             </div>
-            <input class="carousel-open" type="radio" id="carousel-3" name="carousel" aria-hidden="true" hidden="">
-            <div class="carousel-item">
-                <img src="../assets/images/fish-stripes.png">
+            <div class="feature-card">
+                <h3>Incident Reports</h3>
+                <p>Submit reports for lost or stolen bikes and track the report history attached to each bike.</p>
             </div>
-            <label for="carousel-3" class="carousel-control prev control-1">‹</label>
-            <label for="carousel-2" class="carousel-control next control-1">›</label>
-            <label for="carousel-1" class="carousel-control prev control-2">‹</label>
-            <label for="carousel-3" class="carousel-control next control-2">›</label>
-            <label for="carousel-2" class="carousel-control prev control-3">‹</label>
-            <label for="carousel-1" class="carousel-control next control-3">›</label>
-            <ol class="carousel-indicators">
-                <li>
-                    <label for="carousel-1" class="carousel-bullet">•</label>
-                </li>
-                <li>
-                    <label for="carousel-2" class="carousel-bullet">•</label>
-                </li>
-                <li>
-                    <label for="carousel-3" class="carousel-bullet">•</label>
-                </li>
-            </ol>
         </div>
-    </div>
-
-    
-    <section class="about-me">
-        <h2>What's on?</h2>
-        <table>
-            <tr>
-              <th>Event</th>
-              <th>Description</th>
-              <th>Time</th>
-            </tr>
-            <tr>
-              <td>Fish Feeding (AM)</td>
-              <td>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</td>
-              <td>8:30 AM</td>
-            </tr>
-            <tr>
-              <td>Beginnner Fish Talk</td>
-              <td>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</td>
-              <td>10:30 AM</td>
-            </tr>
-            <tr>
-                <td>Expert Fish Talk</td>
-                <td>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</td>
-                <td>1:30 PM</td>
-            </tr>
-            <tr>
-                <td>Fish Feeding (PM)</td>
-                <td>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</td>
-                <td>4:30 PM</td>
-              </tr>
-          </table>
     </section>
+
     <footer>
         <div class="footer-container">
             <div class="footer-left">
-                <p>&copy; 2025 Taunton Palace</p>
+                <p>&copy; 2026 Bike Registry</p>
             </div>
             <div class="footer-right">
-                <p>Follow us:</p>
-                <ul>
-                    <li><a href="#">Facebook</a></li>
-                    <li><a href="#">Twitter</a></li>
-                    <li><a href="#">Instagram</a></li>
-                </ul>
+                <p>Designed for your bike ownership workflow</p>
             </div>
         </div>
     </footer>
+
     <script src="../assets/js/nav.js"></script>
     <script src="../assets/js/menubar.js"></script>
-
 </body>
+</html>

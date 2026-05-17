@@ -1,6 +1,7 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Register - Kate's Aquatics</title>
+    <title>Register - Bike Registry</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="../assets/css/fonts.css">
@@ -23,7 +24,7 @@
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
             width: 100%;
-            max-width: 400px;
+            max-width: 450px;
         }
 
         .register-box h1 {
@@ -35,7 +36,7 @@
         }
 
         .form-group {
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
 
         .form-group label {
@@ -46,7 +47,8 @@
             font-family: 'Poppins', sans-serif;
         }
 
-        .form-group input {
+        .form-group input,
+        .form-group select {
             width: 100%;
             padding: 0.75rem;
             border: 2px solid #726da8;
@@ -56,7 +58,8 @@
             box-sizing: border-box;
         }
 
-        .form-group input:focus {
+        .form-group input:focus,
+        .form-group select:focus {
             outline: none;
             border-color: #a0d2db;
             background-color: #f9f9f9;
@@ -135,30 +138,31 @@
 
     <div class="register-container">
         <div class="register-box">
-            <h1>Create Account</h1>
+            <h1>Create Owner Account</h1>
+            <p style="color:#726da8; text-align:center; margin-bottom:1rem; font-family:'Poppins',sans-serif;">Register as a bike owner to manage your bikes and reports.</p>
             <div class="error-message" id="errorMessage"></div>
             <div class="success-message" id="successMessage"></div>
             <form id="registerForm">
                 <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" required placeholder="Choose a username" minlength="3">
+                    <label for="fname">First Name</label>
+                    <input type="text" id="fname" name="fname" required placeholder="Your first name">
                 </div>
-
+                <div class="form-group">
+                    <label for="lname">Last Name</label>
+                    <input type="text" id="lname" name="lname" required placeholder="Your last name">
+                </div>
                 <div class="form-group">
                     <label for="email">Email Address</label>
                     <input type="email" id="email" name="email" required placeholder="Enter your email">
                 </div>
-
                 <div class="form-group">
                     <label for="password">Password</label>
                     <input type="password" id="password" name="password" required placeholder="At least 6 characters" minlength="6">
                 </div>
-
                 <div class="form-group">
                     <label for="confirm_password">Confirm Password</label>
                     <input type="password" id="confirm_password" name="confirm_password" required placeholder="Confirm your password">
                 </div>
-
                 <button type="submit" class="register-btn">Create Account</button>
             </form>
 
@@ -173,27 +177,20 @@
     <script>
         document.getElementById('registerForm').addEventListener('submit', function(e) {
             e.preventDefault();
-            const username = document.getElementById('username').value;
-            const email = document.getElementById('email').value;
+            const fname = document.getElementById('fname').value.trim();
+            const lname = document.getElementById('lname').value.trim();
+            const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const confirmPassword = document.getElementById('confirm_password').value;
             const errorMessage = document.getElementById('errorMessage');
             const successMessage = document.getElementById('successMessage');
             const registerBtn = document.querySelector('.register-btn');
 
-            // Reset messages
             errorMessage.style.display = 'none';
             successMessage.style.display = 'none';
 
-            // Basic validation
-            if (!username || !email || !password || !confirmPassword) {
+            if (!fname || !lname || !email || !password || !confirmPassword) {
                 errorMessage.textContent = 'Please fill in all fields';
-                errorMessage.style.display = 'block';
-                return;
-            }
-
-            if (username.length < 3) {
-                errorMessage.textContent = 'Username must be at least 3 characters long';
                 errorMessage.style.display = 'block';
                 return;
             }
@@ -210,13 +207,12 @@
                 return;
             }
 
-            // Disable button while processing
             registerBtn.disabled = true;
             registerBtn.textContent = 'Creating Account...';
 
-            // Send to PHP backend
             const formData = new FormData();
-            formData.append('username', username);
+            formData.append('fname', fname);
+            formData.append('lname', lname);
             formData.append('email', email);
             formData.append('password', password);
             formData.append('confirm_password', confirmPassword);
@@ -233,7 +229,7 @@
                     document.getElementById('registerForm').reset();
                     setTimeout(() => {
                         window.location.href = 'login.html';
-                    }, 2000);
+                    }, 1600);
                 } else {
                     errorMessage.textContent = data.message;
                     errorMessage.style.display = 'block';
@@ -241,12 +237,11 @@
                     registerBtn.textContent = 'Create Account';
                 }
             })
-            .catch(error => {
+            .catch(() => {
                 errorMessage.textContent = 'An error occurred. Please try again.';
                 errorMessage.style.display = 'block';
                 registerBtn.disabled = false;
                 registerBtn.textContent = 'Create Account';
-                console.error('Error:', error);
             });
         });
     </script>

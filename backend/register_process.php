@@ -4,24 +4,17 @@ include __DIR__ . '/db_config.php';
 header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['username'] ?? '');
+    $fname = trim($_POST['fname'] ?? '');
+    $lname = trim($_POST['lname'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
 
     // Validate input
-    if (empty($username) || empty($email) || empty($password) || empty($confirm_password)) {
+    if (empty($fname) || empty($lname) || empty($email) || empty($password) || empty($confirm_password)) {
         echo json_encode([
             'success' => false,
             'message' => 'Please fill in all fields'
-        ]);
-        exit;
-    }
-
-    if (strlen($username) < 3) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Username must be at least 3 characters long'
         ]);
         exit;
     }
@@ -51,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Check if email already exists
-    $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
+    $stmt = $conn->prepare("SELECT OwnerID FROM tblOwner WHERE Email = ?");
     if (!$stmt) {
         echo json_encode([
             'success' => false,
@@ -77,8 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Hash password
     $password_hash = password_hash($password, PASSWORD_BCRYPT);
 
-    // Insert new user
-    $stmt = $conn->prepare("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)");
+    // Insert new owner
+    $stmt = $conn->prepare("INSERT INTO tblOwner (Email, Fname, Lname, Password) VALUES (?, ?, ?, ?)");
     if (!$stmt) {
         echo json_encode([
             'success' => false,
@@ -87,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $stmt->bind_param("sss", $username, $email, $password_hash);
+    $stmt->bind_param("ssss", $email, $fname, $lname, $password_hash);
 
     if ($stmt->execute()) {
         echo json_encode([

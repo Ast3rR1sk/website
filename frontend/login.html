@@ -1,6 +1,7 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Login - Kate's Aquatics</title>
+    <title>Login - Bike Registry</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="../assets/css/stylesheet.css">
@@ -22,7 +23,7 @@
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
         }
 
         .login-box h1 {
@@ -142,6 +143,7 @@
     <div class="login-container">
         <div class="login-box">
             <h1>Login</h1>
+            <p style="color:#726da8; text-align:center; margin-bottom:1rem; font-family:'Poppins',sans-serif;">Owners, admins, and officers can sign in here.</p>
             <div class="error-message" id="errorMessage"></div>
             <form id="loginForm">
                 <div class="form-group">
@@ -173,24 +175,23 @@
     <script>
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
-            const email = document.getElementById('email').value;
+            const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const remember = document.getElementById('remember').checked;
             const errorMessage = document.getElementById('errorMessage');
             const loginBtn = document.querySelector('.login-btn');
 
-            // Basic validation
+            errorMessage.style.display = 'none';
+
             if (!email || !password) {
                 errorMessage.textContent = 'Please fill in all fields';
                 errorMessage.style.display = 'block';
                 return;
             }
 
-            // Disable button while processing
             loginBtn.disabled = true;
             loginBtn.textContent = 'Logging in...';
 
-            // Send to PHP backend (JWT version)
             const formData = new FormData();
             formData.append('email', email);
             formData.append('password', password);
@@ -198,28 +199,14 @@
                 formData.append('remember', '1');
             }
 
-            fetch('../backend/login_jwt.php', {
+            fetch('../backend/login_process.php', {
                 method: 'POST',
                 body: formData
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    errorMessage.style.display = 'none';
-                    
-                    // Store user data in sessionStorage
-                    const userData = {
-                        username: data.username || 'User',
-                        email: email
-                    };
-                    sessionStorage.setItem('userData', JSON.stringify(userData));
-                    
-                    // Store inactivity timeout and token expiry
-                    sessionStorage.setItem('inactivityTimeout', data.inactivity_timeout);
-                    sessionStorage.setItem('tokenExpiry', data.expires_in);
-                    
-                    // Redirect to JWT dashboard
-                    window.location.href = 'dashboard_jwt.html';
+                    window.location.href = data.redirect || '../backend/dashboard.php';
                 } else {
                     errorMessage.textContent = data.message;
                     errorMessage.style.display = 'block';
@@ -227,12 +214,11 @@
                     loginBtn.textContent = 'Login';
                 }
             })
-            .catch(error => {
+            .catch(() => {
                 errorMessage.textContent = 'An error occurred. Please try again.';
                 errorMessage.style.display = 'block';
                 loginBtn.disabled = false;
                 loginBtn.textContent = 'Login';
-                console.error('Error:', error);
             });
         });
     </script>
