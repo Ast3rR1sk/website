@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $queries = [
                 [
-                    'sql' => 'INSERT INTO tblBike (DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup, OwnerID) VALUES (CURDATE(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    'sql' => 'INSERT INTO tblbike (DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup, OwnerID) VALUES (CURDATE(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                     'types' => 'sssssdissssi',
                     'params' => [$mpn, $brand, $model, $type, $wheel_size_value, $colour, $no_gears_value, $brake_type, $suspension, $gender, $age_group, $owner_id]
                 ]
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'actor_id' => $owner_id,
                 'action_type' => 'add_bike',
                 'action_description' => "Added bike $brand $model",
-                'affected_table' => 'tblBike',
+                'affected_table' => 'tblbike',
                 'affected_record_id' => 0
             ]);
 
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($bike_id <= 0 || empty($report_date) || empty($report_location)) {
             $errors[] = 'Please select a bike and provide a date and location for the report.';
         } else {
-            $stmt = $conn->prepare("SELECT BikeID FROM tblBike WHERE BikeID = ? AND OwnerID = ?");
+            $stmt = $conn->prepare("SELECT BikeID FROM tblbike WHERE BikeID = ? AND OwnerID = ?");
             if ($stmt) {
                 $stmt->bind_param('ii', $bike_id, $owner_id);
                 $stmt->execute();
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $errors[] = 'That bike was not found or does not belong to your account.';
                 } else {
                     $stmt->close();
-                    $stmt = $conn->prepare("INSERT INTO tblReport (ReportDate, ReportLocation, BikeID) VALUES (?, ?, ?)");
+                    $stmt = $conn->prepare("INSERT INTO tblreport (ReportDate, ReportLocation, BikeID) VALUES (?, ?, ?)");
                     if ($stmt) {
                         $stmt->bind_param('ssi', $report_date, $report_location, $bike_id);
                         if ($stmt->execute()) {
@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $bikes = [];
-$stmt = $conn->prepare("SELECT BikeID, DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup FROM tblBike WHERE OwnerID = ? ORDER BY DateRegistered DESC");
+$stmt = $conn->prepare("SELECT BikeID, DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup FROM tblbike WHERE OwnerID = ? ORDER BY DateRegistered DESC");
 if ($stmt) {
     $stmt->bind_param('i', $owner_id);
     $stmt->execute();
@@ -108,7 +108,7 @@ if ($stmt) {
 }
 
 $reports = [];
-$stmt = $conn->prepare("SELECT r.ReportID, r.ReportDate, r.ReportLocation, b.Brand, b.Model FROM tblReport r JOIN tblBike b ON r.BikeID = b.BikeID WHERE b.OwnerID = ? ORDER BY r.ReportDate DESC");
+$stmt = $conn->prepare("SELECT r.ReportID, r.ReportDate, r.ReportLocation, b.Brand, b.Model FROM tblreport r JOIN tblbike b ON r.BikeID = b.BikeID WHERE b.OwnerID = ? ORDER BY r.ReportDate DESC");
 if ($stmt) {
     $stmt->bind_param('i', $owner_id);
     $stmt->execute();

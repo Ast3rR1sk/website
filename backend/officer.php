@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {
 include __DIR__ . '/db_config.php';
 $officer_id = $_SESSION['user_id'];
 
-$stmt = $conn->prepare('SELECT MustResetPassword FROM tblOfficer WHERE OfficerID = ?');
+$stmt = $conn->prepare('SELECT MustResetPassword FROM tblofficer WHERE OfficerID = ?');
 if ($stmt) {
     $stmt->bind_param('i', $officer_id);
     $stmt->execute();
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     if ($report_id <= 0 || empty($title) || empty($desc)) {
         $errors[] = 'Please select a report and provide both title and description for the update.';
     } else {
-        $stmt = $conn->prepare('SELECT ReportID FROM tblReport WHERE ReportID = ?');
+            $stmt = $conn->prepare('SELECT ReportID FROM tblreport WHERE ReportID = ?');
         if ($stmt) {
             $stmt->bind_param('i', $report_id);
             $stmt->execute();
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         if (empty($errors)) {
             $queries = [
                 [
-                    'sql' => 'INSERT INTO tblUpdate (UpdateTitle, UpdateDesc, ReportID, OfficerID) VALUES (?, ?, ?, ?)',
+                    'sql' => 'INSERT INTO tblupdate (UpdateTitle, UpdateDesc, ReportID, OfficerID) VALUES (?, ?, ?, ?)',
                     'types' => 'ssii',
                     'params' => [$title, $desc, $report_id, $officer_id]
                 ]
@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 'actor_id' => $officer_id,
                 'action_type' => 'create_update',
                 'action_description' => "Created update for report ID $report_id",
-                'affected_table' => 'tblUpdate',
+                'affected_table' => 'tblupdate',
                 'affected_record_id' => 0
             ]);
 

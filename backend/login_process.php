@@ -27,19 +27,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $roles = [
         [
-            'table' => 'tblAdmin',
+            'table' => 'tbladmin',
             'id' => 'AdminID',
             'redirect' => '../frontend/admin.html',
             'role' => 'admin'
         ],
         [
-            'table' => 'tblOfficer',
+            'table' => 'tblofficer',
             'id' => 'OfficerID',
             'redirect' => '../backend/officer.php',
             'role' => 'officer'
         ],
         [
-            'table' => 'tblOwner',
+            'table' => 'tblowner',
             'id' => 'OwnerID',
             'redirect' => '../backend/owner_dashboard.php',
             'role' => 'owner'

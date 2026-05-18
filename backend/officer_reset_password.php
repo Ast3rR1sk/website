@@ -12,7 +12,7 @@ $messages = [];
 $errors = [];
 $must_reset = false;
 
-$stmt = $conn->prepare('SELECT MustResetPassword FROM tblOfficer WHERE OfficerID = ?');
+$stmt = $conn->prepare('SELECT MustResetPassword FROM tblofficer WHERE OfficerID = ?');
 if ($stmt) {
     $stmt->bind_param('i', $officer_id);
     $stmt->execute();
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         $queries = [
             [
-                'sql' => 'UPDATE tblOfficer SET Password = ?, MustResetPassword = 0 WHERE OfficerID = ?',
+                'sql' => 'UPDATE tblofficer SET Password = ?, MustResetPassword = 0 WHERE OfficerID = ?',
                 'types' => 'si',
                 'params' => [$password_hash, $officer_id]
             ]
@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             'actor_id' => $officer_id,
             'action_type' => 'reset_password',
             'action_description' => 'Officer reset their password.',
-            'affected_table' => 'tblOfficer',
+            'affected_table' => 'tblofficer',
             'affected_record_id' => $officer_id
         ]);
 

@@ -15,7 +15,7 @@ include __DIR__ . '/db_config.php';
 $admin_id = $_SESSION['user_id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $stmt = $conn->prepare('SELECT OfficerID, Email, Fname, Lname, MustResetPassword FROM tblOfficer WHERE AdminID = ? ORDER BY Fname, Lname');
+    $stmt = $conn->prepare('SELECT OfficerID, Email, Fname, Lname, MustResetPassword FROM tblofficer WHERE AdminID = ? ORDER BY Fname, Lname');
     if (!$stmt) {
         echo json_encode(['success' => false, 'message' => 'Database error: ' . $conn->error]);
         exit;
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        $stmt = $conn->prepare('SELECT OfficerID FROM tblOfficer WHERE Email = ?');
+        $stmt = $conn->prepare('SELECT OfficerID FROM tblofficer WHERE Email = ?');
         if ($stmt) {
             $stmt->bind_param('s', $email);
             $stmt->execute();
@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $queries = [
             [
-                'sql' => 'INSERT INTO tblOfficer (AdminID, Email, Fname, Lname, Password, MustResetPassword) VALUES (?, ?, ?, ?, ?, ?)',
+                'sql' => 'INSERT INTO tblofficer (AdminID, Email, Fname, Lname, Password, MustResetPassword) VALUES (?, ?, ?, ?, ?, ?)',
                 'types' => 'issssi',
                 'params' => [$admin_id, $email, $fname, $lname, $password_hash, $must_reset]
             ]
@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'actor_id' => $admin_id,
             'action_type' => 'create_officer',
             'action_description' => "Created officer account for $email",
-            'affected_table' => 'tblOfficer',
+            'affected_table' => 'tblofficer',
             'affected_record_id' => 0
         ]);
 
@@ -114,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $queries = [
             [
-                'sql' => 'DELETE FROM tblOfficer WHERE OfficerID = ? AND AdminID = ?',
+                'sql' => 'DELETE FROM tblofficer WHERE OfficerID = ? AND AdminID = ?',
                 'types' => 'ii',
                 'params' => [$officer_id, $admin_id]
             ]
@@ -125,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'actor_id' => $admin_id,
             'action_type' => 'delete_officer',
             'action_description' => "Deleted officer account ID $officer_id",
-            'affected_table' => 'tblOfficer',
+            'affected_table' => 'tblofficer',
             'affected_record_id' => $officer_id
         ]);
 

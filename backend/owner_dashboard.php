@@ -176,8 +176,8 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
         }
         .register-form {
             background: #f8fafc;
-            padding: 1.75rem;
-            border-radius: 24px;
+            padding: 1rem;
+            border-radius: 20px;
             border: 1px solid #cbd5e1;
             display: none;
             animation: fadeIn 0.25s ease-in;
@@ -192,7 +192,8 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
         }
         .form-fields .field {
             display: grid;
-            gap: 0.45rem;
+            gap: 0.35rem;
+            justify-items: start; /* keep inputs aligned to left so they can be narrower than the column */
         }
         .form-fields label {
             color: #334155;
@@ -200,17 +201,34 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
         }
         .form-fields input,
         .form-fields select {
-            width: 100%;
-            border-radius: 16px;
+            width: 85%;
+            max-width: 360px; /* keep inputs visually thinner on wide screens */
+            border-radius: 12px;
             border: 1px solid #cbd5e1;
-            padding: 0.9rem 1rem;
+            padding: 0.9rem 0.6rem; /* taller inputs */
             font: inherit;
             background: #ffffff;
             color: #0f172a;
+            line-height: 1.2;
+            box-sizing: border-box;
         }
         .form-actions {
-            display: flex;
-            justify-content: flex-end;
+            display: block;
+            margin-top: 0.75rem;
+        }
+        .form-actions button {
+            width: 100%;
+            border-radius: 12px;
+            padding: 0.95rem 0.9rem; /* slightly taller button */
+            font-weight: 700;
+            background: #16318c;
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .form-actions button:hover {
+            background: #0f2a7a;
         }
         .current-date {
             color: #0f172a;
@@ -230,6 +248,11 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
             }
             .form-fields {
                 grid-template-columns: 1fr;
+            }
+            .form-fields input,
+            .form-fields select {
+                width: 100%;
+                max-width: none;
             }
             .bike-item {
                 flex-direction: column;
@@ -322,6 +345,15 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
                         <div class="field">
                             <label for="age_group">Age Group</label>
                             <input id="age_group" name="age_group" placeholder="e.g. Adult">
+                        </div>
+                                                <div class="field">
+                            <label for="images">Images</label>
+                            <input id="images" name="images[]" type="file" accept="image/*" multiple>
+                            <div style="margin-top:0.5rem; display:flex; gap:0.5rem; align-items:center;">
+                                <button type="button" id="aiFillBtn" style="background:#0f2a7a;color:#fff;border:none;border-radius:10px;padding:0.5rem 0.65rem;cursor:pointer;" disabled>Auto-fill from images (AI)</button>
+                                <small id="aiHint" style="color:#475569;margin-left:0.5rem;">AI disabled if any fields are filled</small>
+                            </div>
+                            <div id="imagePreview" style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
                         </div>
                     </div>
                     <div class="form-actions">
