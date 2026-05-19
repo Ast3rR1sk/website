@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="../assets/css/fonts.css">
     <link rel="stylesheet" href="../assets/css/stylesheet.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
     <link href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap" rel="stylesheet">
     <style>
@@ -165,27 +166,31 @@
     </style>
 </head>
 <body>
-    <div class="page-wrapper">
+<section id="profile" class="section active">
+    <div class="card">
         <h2>Your Profile</h2>
+
+        <div class="profile-picture-box">
+            <img id="profilePreview" src="default_profile.png">
+            <input type="file" id="profileImage" accept="image/*">
+            <button type="button" onclick="uploadProfileImage()">Upload Picture</button>
+        </div>
 
         <form id="profileForm">
             <label>First Name</label>
-            <input type="text" name="fname" id="fname" required>
+            <input type="text" id="fname" name="fname">
 
             <label>Last Name</label>
-            <input type="text" name="lname" id="lname" required>
+            <input type="text" id="lname" name="lname">
 
             <label>Email</label>
-            <input type="email" name="email" id="email" required>
-
-            <label>New Password (optional)</label>
-            <input type="password" name="password" id="password">
+            <input type="email" id="email" name="email">
 
             <button type="submit">Save Changes</button>
         </form>
-
-        <div id="message"></div>
     </div>
+</section>
+
 </body>
 
 <script>

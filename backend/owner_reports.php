@@ -168,7 +168,7 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
 <header class="site-header">
     <div class="nav-buttons">
         <button class="nav-button" onclick="window.location.href='../frontend/index.html'">Home</button>
-        <button class="nav-button" onclick="window.location.href='owner_dashboard.php'">My Bikes</button>
+        <button class="nav-button" onclick="window.location.href='owner_bikes.php'">My Bikes</button>
     </div>
     <div class="profile-icon" onclick="window.location.href='../frontend/owner_profile.html'">👤</div>
 </header>

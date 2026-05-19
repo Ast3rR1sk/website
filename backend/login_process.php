@@ -53,7 +53,7 @@ $roles = [
     [
         'table' => 'tblowner',
         'id' => 'OwnerID',
-        'redirect' => '../backend/owner_dashboard.php',
+        'redirect' => '../backend/owner_bikes.php',
         'role' => 'owner',
         'extra' => false
     ]

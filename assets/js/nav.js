@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function showOwnerLinks() {
         setLinks([
             { label: 'Home', href: inBackend ? '../frontend/index.html' : 'index.html' },
-            { label: 'My Bikes', href: inBackend ? 'owner_dashboard.php' : '../backend/owner_dashboard.php' },
+            { label: 'My Bikes', href: inBackend ? 'owner_bikes.php' : '../backend/owner_bikes.php' },
             { label: 'Logout', href: inBackend ? 'logout.php' : '../backend/logout.php' }
         ]);
     }
