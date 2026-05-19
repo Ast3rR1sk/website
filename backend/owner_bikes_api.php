@@ -1,8 +1,8 @@
 <?php
 session_start();
-include __DIR__ . '/db_config.php';
-
 header('Content-Type: application/json');
+
+require __DIR__ . '/db_config.php'; // now provides $pdo (PDO)
 
 if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
     http_response_code(401);
@@ -13,20 +13,22 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
     exit;
 }
 
-$owner_id = $_SESSION['user_id'];
+$user_id = $_SESSION['user_id'];
 
+/* -----------------------------------------------------------
+   GET: Fetch all bikes for this owner
+----------------------------------------------------------- */
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $bikes = [];
-    $stmt = $conn->prepare('SELECT BikeID, DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup FROM tblbike WHERE OwnerID = ? ORDER BY DateRegistered DESC');
-    if ($stmt) {
-        $stmt->bind_param('i', $owner_id);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        while ($row = $result->fetch_assoc()) {
-            $bikes[] = $row;
-        }
-        $stmt->close();
-    }
+
+    $stmt = $pdo->prepare("
+        SELECT *
+        FROM tblbike
+        WHERE OwnerID = ?
+        ORDER BY DateRegistered DESC
+    ");
+
+    $stmt->execute([$user_id]);
+    $bikes = $stmt->fetchAll();
 
     echo json_encode([
         'success' => true,
@@ -35,20 +37,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit;
 }
 
+/* -----------------------------------------------------------
+   POST: Register a new bike
+----------------------------------------------------------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $mpn = trim($_POST['mpn'] ?? '');
-    $brand = trim($_POST['brand'] ?? '');
-    $model = trim($_POST['model'] ?? '');
-    $type = trim($_POST['type'] ?? '');
+
+    $mpn        = trim($_POST['mpn'] ?? '');
+    $brand      = trim($_POST['brand'] ?? '');
+    $model      = trim($_POST['model'] ?? '');
+    $type       = trim($_POST['type'] ?? '');
     $wheel_size = trim($_POST['wheel_size'] ?? '');
-    $colour = trim($_POST['colour'] ?? '');
-    $no_gears = trim($_POST['no_gears'] ?? '');
+    $colour     = trim($_POST['colour'] ?? '');
+    $no_gears   = trim($_POST['no_gears'] ?? '');
     $brake_type = trim($_POST['brake_type'] ?? '');
     $suspension = trim($_POST['suspension'] ?? '');
-    $gender = trim($_POST['gender'] ?? '');
-    $age_group = trim($_POST['age_group'] ?? '');
+    $gender     = trim($_POST['gender'] ?? '');
+    $age_group  = trim($_POST['age_group'] ?? '');
 
-    if (empty($brand) || empty($model) || empty($type)) {
+    if (!$brand || !$model || !$type) {
         echo json_encode([
             'success' => false,
             'message' => 'Brand, model, and type are required.'
@@ -57,94 +63,94 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $wheel_size_value = $wheel_size === '' ? null : $wheel_size;
-    $no_gears_value = $no_gears === '' ? null : $no_gears;
-
-    // Start transaction so bike + images + audit are atomic
-    if (!$conn->begin_transaction()) {
-        echo json_encode(['success' => false, 'message' => 'Failed to start DB transaction: ' . $conn->error]);
-        exit;
-    }
+    $no_gears_value   = $no_gears === '' ? null : $no_gears;
 
     try {
-        $insertSql = 'INSERT INTO tblbike (DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup, OwnerID) VALUES (CURDATE(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-        $stmt = $conn->prepare($insertSql);
-        if (!$stmt) {
-            throw new RuntimeException('Prepare failed: ' . $conn->error);
-        }
+        $pdo->beginTransaction();
 
-        // Bind as strings for simplicity; owner_id as integer at end
-        if (!$stmt->bind_param('sssssssssssi', $mpn, $brand, $model, $type, $wheel_size_value, $colour, $no_gears_value, $brake_type, $suspension, $gender, $age_group, $owner_id)) {
-            throw new RuntimeException('Bind failed: ' . $stmt->error);
-        }
+        /* -------------------------
+           Insert bike
+        ------------------------- */
+        $stmt = $pdo->prepare("
+            INSERT INTO tblbike 
+            (DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup, OwnerID)
+            VALUES (CURDATE(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ");
 
-        if (!$stmt->execute()) {
-            throw new RuntimeException('Execute failed: ' . $stmt->error);
-        }
+        $stmt->execute([
+            $mpn,
+            $brand,
+            $model,
+            $type,
+            $wheel_size_value,
+            $colour,
+            $no_gears_value,
+            $brake_type,
+            $suspension,
+            $gender,
+            $age_group,
+            $user_id
+        ]);
 
-        $bike_id = $conn->insert_id;
-        $stmt->close();
+        $bike_id = $pdo->lastInsertId();
 
-        // Handle uploaded images (optional)
+        /* -------------------------
+           Insert uploaded images
+        ------------------------- */
         if (!empty($_FILES['images']) && is_array($_FILES['images']['tmp_name'])) {
-            $files = $_FILES['images'];
-            $count = count($files['tmp_name']);
-            $imgStmt = $conn->prepare('INSERT INTO tblbikeimages (BikeID, Image) VALUES (?, ?)');
-            if (!$imgStmt) {
-                throw new RuntimeException('Prepare image insert failed: ' . $conn->error);
-            }
 
-            for ($i = 0; $i < $count; $i++) {
-                if ($files['error'][$i] !== UPLOAD_ERR_OK) continue;
-                $tmp = $files['tmp_name'][$i];
+            $imgStmt = $pdo->prepare("
+                INSERT INTO tblbikeimages (BikeID, Image)
+                VALUES (?, ?)
+            ");
+
+            foreach ($_FILES['images']['tmp_name'] as $i => $tmp) {
+                if ($_FILES['images']['error'][$i] !== UPLOAD_ERR_OK) continue;
                 if (!is_uploaded_file($tmp)) continue;
+
                 $data = file_get_contents($tmp);
                 if ($data === false) continue;
-                // bind as string (blob)
-                if (!$imgStmt->bind_param('is', $bike_id, $data)) {
-                    throw new RuntimeException('Image bind failed: ' . $imgStmt->error);
-                }
-                if (!$imgStmt->execute()) {
-                    throw new RuntimeException('Image execute failed: ' . $imgStmt->error);
-                }
+
+                $imgStmt->execute([$bike_id, $data]);
             }
-            $imgStmt->close();
         }
 
-        // Insert audit log
-        $auditSql = 'INSERT INTO tblauditlog (OwnerID, AdminID, OfficerID, ActionType, ActionDescription, AffectedTable, AffectedRecordID) VALUES (?, ?, ?, ?, ?, ?, ?)';
-        $auditStmt = $conn->prepare($auditSql);
-        if (!$auditStmt) {
-            throw new RuntimeException('Prepare audit failed: ' . $conn->error);
-        }
-        $adminNull = null;
-        $officerNull = null;
-        $actionType = 'register_bike';
-        $actionDescription = "Registered new bike: $brand $model";
-        $affectedTable = 'tblbike';
-        if (!$auditStmt->bind_param('iiisssi', $owner_id, $adminNull, $officerNull, $actionType, $actionDescription, $affectedTable, $bike_id)) {
-            throw new RuntimeException('Audit bind failed: ' . $auditStmt->error);
-        }
-        if (!$auditStmt->execute()) {
-            throw new RuntimeException('Audit execute failed: ' . $auditStmt->error);
-        }
-        $auditStmt->close();
+        /* -------------------------
+           Insert audit log
+        ------------------------- */
+        $auditStmt = $pdo->prepare("
+            INSERT INTO tblauditlog 
+            (OwnerID, AdminID, OfficerID, ActionType, ActionDescription, AffectedTable, AffectedRecordID)
+            VALUES (?, NULL, NULL, ?, ?, ?, ?)
+        ");
 
-        $conn->commit();
+        $auditStmt->execute([
+            $user_id,
+            'register_bike',
+            "Registered new bike: $brand $model",
+            'tblbike',
+            $bike_id
+        ]);
+
+        $pdo->commit();
 
         echo json_encode(['success' => true, 'message' => 'Bike registered successfully.']);
         exit;
+
     } catch (Throwable $e) {
-        $conn->rollback();
+        $pdo->rollBack();
         error_log('Owner bikes API error: ' . $e->getMessage());
         echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
         exit;
     }
 }
 
+/* -----------------------------------------------------------
+   INVALID METHOD
+----------------------------------------------------------- */
 http_response_code(405);
 echo json_encode([
     'success' => false,
     'message' => 'Method not allowed'
 ]);
 exit;
-?>

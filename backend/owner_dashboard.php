@@ -193,7 +193,7 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
         .form-fields .field {
             display: grid;
             gap: 0.35rem;
-            justify-items: start; /* keep inputs aligned to left so they can be narrower than the column */
+            justify-items: start;
         }
         .form-fields label {
             color: #334155;
@@ -202,10 +202,10 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
         .form-fields input,
         .form-fields select {
             width: 85%;
-            max-width: 360px; /* keep inputs visually thinner on wide screens */
+            max-width: 360px;
             border-radius: 12px;
             border: 1px solid #cbd5e1;
-            padding: 0.9rem 0.6rem; /* taller inputs */
+            padding: 0.9rem 0.6rem;
             font: inherit;
             background: #ffffff;
             color: #0f172a;
@@ -219,7 +219,7 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
         .form-actions button {
             width: 100%;
             border-radius: 12px;
-            padding: 0.95rem 0.9rem; /* slightly taller button */
+            padding: 0.95rem 0.9rem;
             font-weight: 700;
             background: #16318c;
             color: #ffffff;
@@ -262,6 +262,50 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
                 width: 100%;
                 text-align: left;
             }
+            .ai-row {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: box-shadow 0.2s ease;
+}
+.ai-row:hover {
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+.ai-label {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.ai-value {
+    color: #334155;
+    font-size: 0.95rem;
+}
+
+.ai-buttons button {
+    padding: 0.45rem 0.8rem;
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.ai-accept {
+    background: #16a34a;
+    color: white;
+}
+
+.ai-reject {
+    background: #dc2626;
+    color: white;
+}
+
+
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -273,9 +317,9 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
     <header class="site-header">
         <div class="nav-buttons">
             <button class="nav-button" onclick="window.location.href='../frontend/index.html'">Home</button>
-            <button class="nav-button" onclick="window.location.href='owner_dashboard.php'">My Reports</button>
+            <button class="nav-button" onclick="window.location.href='owner_reports.php'">My Reports</button>
         </div>
-        <div class="profile-icon" title="Owner profile">👤</div>
+        <div class="profile-icon" onclick="window.location.href='../frontend/owner_profile.html'">👤</div>
     </header>
 
     <main class="main-panel">
@@ -346,14 +390,22 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
                             <label for="age_group">Age Group</label>
                             <input id="age_group" name="age_group" placeholder="e.g. Adult">
                         </div>
-                                                <div class="field">
+                        <div class="field">
                             <label for="images">Images</label>
                             <input id="images" name="images[]" type="file" accept="image/*" multiple>
                             <div style="margin-top:0.5rem; display:flex; gap:0.5rem; align-items:center;">
-                                <button type="button" id="aiFillBtn" style="background:#0f2a7a;color:#fff;border:none;border-radius:10px;padding:0.5rem 0.65rem;cursor:pointer;" disabled>Auto-fill from images (AI)</button>
+                                <button type="button" id="aiFillBtn" style="background:#0f2a7a;color:#fff;border:none;border-radius:10px;padding:0.5rem 0.65rem;cursor:pointer;" disabled>
+                                    Auto-fill from images (AI)
+                                </button>
                                 <small id="aiHint" style="color:#475569;margin-left:0.5rem;">AI disabled if any fields are filled</small>
                             </div>
                             <div id="imagePreview" style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
+                            <div id="aiReviewPanel" style="display:none; margin-top:1rem; padding:1rem; background:#e2e8f0; border-radius:12px;">
+                                <h3 style="margin-top:0; color:#0f172a;">AI Suggestions</h3>
+                                <div id="aiConfidence" style="margin-bottom:1rem; font-weight:600; color:#0f172a;"></div>
+                                <p style="color:#475569; margin-bottom:1rem;">Review each field and choose whether to apply it.</p>
+                                <div id="aiSuggestions"></div>
+                            </div>
                         </div>
                     </div>
                     <div class="form-actions">
@@ -374,6 +426,13 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
         const toggleRegister = document.getElementById('toggleRegister');
         const registerForm = document.getElementById('bikeForm');
         const currentDate = document.getElementById('currentDate');
+
+        const imageInput = document.getElementById("images");
+        const aiBtn = document.getElementById("aiFillBtn");
+        const aiHint = document.getElementById("aiHint");
+        const imagePreview = document.getElementById("imagePreview");
+        const aiPanel = document.getElementById("aiReviewPanel");
+        const aiSuggestionsBox = document.getElementById("aiSuggestions");
 
         function showMessage(text, type = 'success') {
             statusMessage.textContent = text;
@@ -432,6 +491,187 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
             }
         }
 
+        // Client-side image compression for faster AI
+        async function compressImage(file, maxWidth = 1200) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    const scale = maxWidth / img.width;
+                    canvas.width = maxWidth;
+                    canvas.height = img.height * scale;
+
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    canvas.toBlob(blob => resolve(blob), "image/jpeg", 0.7);
+                };
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        // Enable AI button only when fields are empty
+        function checkFieldsEmpty() {
+            const fields = ["brand","model","type","wheel_size","colour","mpn","no_gears","brake_type","suspension","gender","age_group"];
+            return fields.every(id => document.getElementById(id).value.trim() === "");
+        }
+
+        imageInput.addEventListener("change", () => {
+            imagePreview.innerHTML = "";
+            const files = Array.from(imageInput.files);
+
+            files.forEach(file => {
+                const img = document.createElement("img");
+                img.src = URL.createObjectURL(file);
+                img.style.width = "90px";
+                img.style.height = "90px";
+                img.style.objectFit = "cover";
+                img.style.borderRadius = "10px";
+                imagePreview.appendChild(img);
+            });
+
+            aiBtn.disabled = !checkFieldsEmpty();
+            aiHint.textContent = aiBtn.disabled ? "AI disabled if any fields are filled" : "AI ready";
+        });
+
+        // AI button: show suggestions only (no auto-fill)
+        aiBtn.addEventListener("click", async () => {
+            if (!imageInput.files.length) {
+                alert("Please upload at least one image.");
+                return;
+            }
+
+            aiBtn.textContent = "Identifying...";
+            aiBtn.disabled = true;
+            aiHint.textContent = "Contacting AI…";
+
+            const originalFile = imageInput.files[0];
+            const compressed = await compressImage(originalFile);
+            const formData = new FormData();
+            formData.append("bikeImage", compressed, "compressed.jpg");
+
+            const response = await fetch("identify-bike.php", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                alert("AI could not identify the bike.");
+                aiBtn.textContent = "Auto-fill from images (AI)";
+                aiBtn.disabled = false;
+                aiHint.textContent = "AI disabled if any fields are filled";
+                return;
+            }
+
+            if (data.confidence) {
+                const pct = Math.round(data.confidence * 100);
+                document.getElementById("aiConfidence").innerHTML =
+                    `AI Confidence: <span style="color:#16318c">${pct}%</span>`;
+            } else {
+                document.getElementById("aiConfidence").textContent = "";
+            }
+
+            async function tryImage(file) {
+                const compressed = await compressImage(file);
+                const formData = new FormData();
+                formData.append("bikeImage", compressed, "compressed.jpg");
+
+                const response = await fetch("../backend/identify-bike.php", {
+                    method: "POST",
+                    body: formData
+                });
+
+                return response.json();
+            }
+
+            aiBtn.addEventListener("click", async () => {
+                aiBtn.textContent = "Identifying...";
+                aiBtn.disabled = true;
+
+                const files = Array.from(imageInput.files);
+                let data = null;
+
+                for (let i = 0; i < files.length; i++) {
+                    data = await tryImage(files[i]);
+                    if (!data.error) break; // success
+                }
+
+                if (!data || data.error) {
+                    alert("AI could not identify the bike from any image.");
+                    aiBtn.textContent = "Auto-fill from images (AI)";
+                    aiBtn.disabled = false;
+                    return;
+                }
+            });
+
+
+            // Build review panel
+            aiSuggestionsBox.innerHTML = "";
+            aiPanel.style.display = "block";
+
+            const fields = {
+                brand: "Brand",
+                model: "Model",
+                type: "Type",
+                wheel_size: "Wheel Size",
+                colour: "Colour",
+                gears: "Gears",
+                brake_type: "Brake Type",
+                suspension: "Suspension"
+            };
+
+            Object.keys(fields).forEach(key => {
+                if (!data[key]) return;
+
+                const row = document.createElement("div");
+                row.className = "ai-row";
+                row.style.marginBottom = "0.75rem";
+                row.style.padding = "0.75rem";
+                row.style.background = "#fff";
+                row.style.borderRadius = "10px";
+                row.style.display = "flex";
+                row.style.justifyContent = "space-between";
+                row.style.alignItems = "center";
+
+                row.innerHTML = `
+                    <div>
+                        <div class="ai-label">${fields[key]}</div>
+                        <div class="ai-value">${data[key]}</div>
+                    </div>
+                    <div class="ai-buttons">
+                        <button type="button" class="ai-accept" data-field="${key}">Accept</button>
+                        <button type="button" class="ai-reject">Reject</button>
+                    </div>
+                `;
+
+                aiSuggestionsBox.appendChild(row);
+            });
+
+            // Accept buttons fill the form (user-controlled)
+            document.querySelectorAll(".accept-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const field = btn.dataset.field;
+                    const input = document.getElementById(field.replace("_", ""));
+                    if (input) input.value = data[field];
+                    btn.textContent = "Applied";
+                    btn.disabled = true;
+                });
+            });
+
+            // Reject buttons simply disable themselves
+            document.querySelectorAll(".reject-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    btn.textContent = "Ignored";
+                    btn.disabled = true;
+                });
+            });
+
+            aiBtn.textContent = "AI Suggestions Ready";
+            aiHint.textContent = "Review suggestions below";
+        });
+
         bikeForm.addEventListener('submit', async (event) => {
             event.preventDefault();
             clearMessage();
@@ -451,6 +691,10 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
                 if (data.success) {
                     showMessage(data.message, 'success');
                     bikeForm.reset();
+                    aiPanel.style.display = "none";
+                    imagePreview.innerHTML = "";
+                    aiBtn.disabled = true;
+                    aiHint.textContent = "AI disabled if any fields are filled";
                     fetchBikes();
                 } else {
                     showMessage(data.message, 'error');

@@ -1,27 +1,24 @@
 <?php
-// Database Configuration
+// Database Configuration (PDO)
 define('DB_HOST', 'localhost');
 define('DB_USER', 'root');
 define('DB_PASS', 'root');
 define('DB_NAME', 'bikeregistry');
 
-// Create connection (wrap in try/catch because mysqli may throw an exception)
-mysqli_report(MYSQLI_REPORT_OFF);
-$conn = null;
-try {
-    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-    if ($conn->connect_error) {
-        error_log('DB connection failed: ' . $conn->connect_error);
-        $db_connect_error = $conn->connect_error;
-    } else {
-        // Set charset to UTF-8 only when connected
-        $conn->set_charset('utf8');
-    }
-} catch (mysqli_sql_exception $e) {
-    error_log('DB connection exception: ' . $e->getMessage());
-    $db_connect_error = $e->getMessage();
-    $conn = null;
-}
+$dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
 
-require_once __DIR__ . '/db_handler.php';
-?> 
+try {
+    $pdo = new PDO(
+        $dsn,
+        DB_USER,
+        DB_PASS,
+        [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]
+    );
+} catch (PDOException $e) {
+    // In production you’d usually log this instead of echoing
+    die('Database connection failed: ' . $e->getMessage());
+}

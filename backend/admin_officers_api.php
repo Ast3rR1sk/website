@@ -11,42 +11,51 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'admin') {
     exit;
 }
 
-include __DIR__ . '/db_config.php';
+require __DIR__ . '/db_config.php'; // now provides $pdo (PDO)
 $admin_id = $_SESSION['user_id'];
 
+/* -----------------------------------------------------------
+   GET: Fetch all officers for this admin
+----------------------------------------------------------- */
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $stmt = $conn->prepare('SELECT OfficerID, Email, Fname, Lname, MustResetPassword FROM tblofficer WHERE AdminID = ? ORDER BY Fname, Lname');
-    if (!$stmt) {
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $conn->error]);
-        exit;
-    }
 
-    $stmt->bind_param('i', $admin_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
+    $stmt = $pdo->prepare("
+        SELECT OfficerID, Email, Fname, Lname, MustResetPassword
+        FROM tblofficer
+        WHERE AdminID = ?
+        ORDER BY Fname, Lname
+    ");
 
-    $officers = [];
-    while ($row = $result->fetch_assoc()) {
-        $row['MustResetPassword'] = (bool)$row['MustResetPassword'];
-        $officers[] = $row;
+    $stmt->execute([$admin_id]);
+    $officers = $stmt->fetchAll();
+
+    // Convert MustResetPassword to boolean
+    foreach ($officers as &$o) {
+        $o['MustResetPassword'] = (bool)$o['MustResetPassword'];
     }
 
     echo json_encode(['success' => true, 'officers' => $officers]);
-    $stmt->close();
-    $conn->close();
     exit;
 }
 
+/* -----------------------------------------------------------
+   POST: Add or delete officer
+----------------------------------------------------------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     $action = $_POST['action'] ?? '';
 
+    /* -------------------------
+       ADD OFFICER
+    ------------------------- */
     if ($action === 'add_officer') {
+
         $email = trim($_POST['email'] ?? '');
         $fname = trim($_POST['fname'] ?? '');
         $lname = trim($_POST['lname'] ?? '');
         $password = $_POST['password'] ?? '';
 
-        if (empty($email) || empty($fname) || empty($lname) || empty($password)) {
+        if (!$email || !$fname || !$lname || !$password) {
             echo json_encode(['success' => false, 'message' => 'All fields are required.']);
             exit;
         }
@@ -61,90 +70,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        $stmt = $conn->prepare('SELECT OfficerID FROM tblofficer WHERE Email = ?');
-        if ($stmt) {
-            $stmt->bind_param('s', $email);
-            $stmt->execute();
-            $stmt->store_result();
-            if ($stmt->num_rows > 0) {
-                echo json_encode(['success' => false, 'message' => 'An officer with that email already exists.']);
-                $stmt->close();
-                $conn->close();
-                exit;
-            }
-            $stmt->close();
+        // Check if officer already exists
+        $stmt = $pdo->prepare("SELECT OfficerID FROM tblofficer WHERE Email = ?");
+        $stmt->execute([$email]);
+
+        if ($stmt->fetch()) {
+            echo json_encode(['success' => false, 'message' => 'An officer with that email already exists.']);
+            exit;
         }
 
+        // Insert officer
         $password_hash = password_hash($password, PASSWORD_BCRYPT);
-        $must_reset = 1;
 
-        $queries = [
-            [
-                'sql' => 'INSERT INTO tblofficer (AdminID, Email, Fname, Lname, Password, MustResetPassword) VALUES (?, ?, ?, ?, ?, ?)',
-                'types' => 'issssi',
-                'params' => [$admin_id, $email, $fname, $lname, $password_hash, $must_reset]
-            ]
-        ];
+        $stmt = $pdo->prepare("
+            INSERT INTO tblofficer (AdminID, Email, Fname, Lname, Password, MustResetPassword)
+            VALUES (?, ?, ?, ?, ?, 1)
+        ");
 
-        $auditResult = db_transactional_queries($conn, $queries, [
-            'actor_type' => 'admin',
-            'actor_id' => $admin_id,
-            'action_type' => 'create_officer',
-            'action_description' => "Created officer account for $email",
-            'affected_table' => 'tblofficer',
-            'affected_record_id' => 0
-        ]);
+        $stmt->execute([$admin_id, $email, $fname, $lname, $password_hash]);
 
-        if ($auditResult['success']) {
-            echo json_encode(['success' => true, 'message' => 'Officer account created successfully.']);
-        } else {
-            echo json_encode(['success' => false, 'message' => 'Failed to create officer account: ' . ($auditResult['error'] ?? 'Unknown error')]);
-        }
-
-        $conn->close();
+        echo json_encode(['success' => true, 'message' => 'Officer account created successfully.']);
         exit;
     }
 
+    /* -------------------------
+       DELETE OFFICER
+    ------------------------- */
     if ($action === 'delete_officer') {
+
         $officer_id = intval($_POST['officer_id'] ?? 0);
+
         if ($officer_id <= 0) {
             echo json_encode(['success' => false, 'message' => 'Invalid officer ID.']);
             exit;
         }
 
-        $queries = [
-            [
-                'sql' => 'DELETE FROM tblofficer WHERE OfficerID = ? AND AdminID = ?',
-                'types' => 'ii',
-                'params' => [$officer_id, $admin_id]
-            ]
-        ];
+        $stmt = $pdo->prepare("
+            DELETE FROM tblofficer
+            WHERE OfficerID = ? AND AdminID = ?
+        ");
 
-        $auditResult = db_transactional_queries($conn, $queries, [
-            'actor_type' => 'admin',
-            'actor_id' => $admin_id,
-            'action_type' => 'delete_officer',
-            'action_description' => "Deleted officer account ID $officer_id",
-            'affected_table' => 'tblofficer',
-            'affected_record_id' => $officer_id
-        ]);
+        $stmt->execute([$officer_id, $admin_id]);
 
-        if ($auditResult['success']) {
-            if (isset($auditResult['affected_rows']) && $auditResult['affected_rows'] > 0) {
-                echo json_encode(['success' => true, 'message' => 'Officer account deleted successfully.']);
-            } else {
-                echo json_encode(['success' => false, 'message' => 'Officer account not found or not managed by this admin.']);
-            }
+        if ($stmt->rowCount() > 0) {
+            echo json_encode(['success' => true, 'message' => 'Officer account deleted successfully.']);
         } else {
-            echo json_encode(['success' => false, 'message' => 'Failed to delete officer account: ' . ($auditResult['error'] ?? 'Unknown error')]);
+            echo json_encode(['success' => false, 'message' => 'Officer not found or not managed by this admin.']);
         }
 
-        $conn->close();
         exit;
     }
 }
 
+/* -----------------------------------------------------------
+   INVALID METHOD
+----------------------------------------------------------- */
 http_response_code(405);
 echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
-$conn->close();
 exit;

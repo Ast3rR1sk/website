@@ -2,13 +2,13 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['owner_id'])) {
+if (!isset($_SESSION['user_id'])) {
     header('Location: ../frontend/login.html');
     exit;
 }
 
 include __DIR__ . '/db_config.php';
-$owner_id = $_SESSION['owner_id'];
+$user_id = $_SESSION['user_id'];
 $owner_name = htmlspecialchars($_SESSION['owner_name'] ?? 'Owner');
 $messages = [];
 $errors = [];
@@ -37,13 +37,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [
                     'sql' => 'INSERT INTO tblbike (DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup, OwnerID) VALUES (CURDATE(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                     'types' => 'sssssdissssi',
-                    'params' => [$mpn, $brand, $model, $type, $wheel_size_value, $colour, $no_gears_value, $brake_type, $suspension, $gender, $age_group, $owner_id]
+                    'params' => [$mpn, $brand, $model, $type, $wheel_size_value, $colour, $no_gears_value, $brake_type, $suspension, $gender, $age_group, $user_id]
                 ]
             ];
 
             $auditResult = db_transactional_queries($conn, $queries, [
                 'actor_type' => 'owner',
-                'actor_id' => $owner_id,
+                'actor_id' => $user_id,
                 'action_type' => 'add_bike',
                 'action_description' => "Added bike $brand $model",
                 'affected_table' => 'tblbike',
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $conn->prepare("SELECT BikeID FROM tblbike WHERE BikeID = ? AND OwnerID = ?");
             if ($stmt) {
-                $stmt->bind_param('ii', $bike_id, $owner_id);
+                $stmt->bind_param('ii', $bike_id, $user_id);
                 $stmt->execute();
                 $result = $stmt->get_result();
                 if ($result->num_rows === 0) {
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $bikes = [];
 $stmt = $conn->prepare("SELECT BikeID, DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup FROM tblbike WHERE OwnerID = ? ORDER BY DateRegistered DESC");
 if ($stmt) {
-    $stmt->bind_param('i', $owner_id);
+    $stmt->bind_param('i', $user_id);
     $stmt->execute();
     $result = $stmt->get_result();
     while ($row = $result->fetch_assoc()) {
@@ -110,7 +110,7 @@ if ($stmt) {
 $reports = [];
 $stmt = $conn->prepare("SELECT r.ReportID, r.ReportDate, r.ReportLocation, b.Brand, b.Model FROM tblreport r JOIN tblbike b ON r.BikeID = b.BikeID WHERE b.OwnerID = ? ORDER BY r.ReportDate DESC");
 if ($stmt) {
-    $stmt->bind_param('i', $owner_id);
+    $stmt->bind_param('i', $user_id);
     $stmt->execute();
     $result = $stmt->get_result();
     while ($row = $result->fetch_assoc()) {
