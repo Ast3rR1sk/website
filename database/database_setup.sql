@@ -73,7 +73,7 @@ CREATE TABLE `tblauditlog` (
   CONSTRAINT `tblauditlog_ibfk_1` FOREIGN KEY (`OwnerID`) REFERENCES `tblowner` (`OwnerID`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `tblauditlog_ibfk_2` FOREIGN KEY (`AdminID`) REFERENCES `tbladmin` (`AdminID`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `tblauditlog_ibfk_3` FOREIGN KEY (`OfficerID`) REFERENCES `tblofficer` (`OfficerID`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -85,7 +85,12 @@ LOCK TABLES `tblauditlog` WRITE;
 /*!40000 ALTER TABLE `tblauditlog` DISABLE KEYS */;
 INSERT INTO `tblauditlog` VALUES
 (1,4,NULL,NULL,'register_bike','Registered new bike: Carrera Zelos','tblbike',1,'2026-05-19 14:40:47'),
-(2,4,NULL,NULL,'register_bike','Registered new bike: Trek Domane AL2','tblbike',2,'2026-05-19 22:27:26');
+(2,4,NULL,NULL,'register_bike','Registered new bike: Trek Domane AL2','tblbike',2,'2026-05-19 22:27:26'),
+(3,NULL,NULL,2,'reset_password','Officer reset their password.','tblofficer',2,'2026-05-20 19:10:41'),
+(4,NULL,NULL,2,'create_update','Created update for report ID 1','tblupdate',1,'2026-05-20 19:17:47'),
+(5,NULL,NULL,2,'create_update','Created update for report ID 1','tblupdate',2,'2026-05-20 19:28:12'),
+(6,NULL,NULL,2,'create_update','Created update for report ID 1','tblupdate',3,'2026-05-20 19:28:15'),
+(7,NULL,NULL,2,'create_update','Created update for report ID 1','tblupdate',4,'2026-05-20 19:28:59');
 /*!40000 ALTER TABLE `tblauditlog` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -224,7 +229,7 @@ LOCK TABLES `tblofficer` WRITE;
 /*!40000 ALTER TABLE `tblofficer` DISABLE KEYS */;
 INSERT INTO `tblofficer` VALUES
 (1,1,'officer@example.com','Officer','Officer','$2y$12$W6pDcm5yFYHlYR7x0iYyb.0vLccjLRby2H9CK/bhBatBGgSIl.H0y',1),
-(2,1,'officer2@example.com','Officer','PoliceMan','$2y$12$OE/9jUmU.4w/6NaAyGU8heD4b3MA8DBAwX2X/aULhYN.s0oTkFC7m',1);
+(2,1,'officer2@example.com','Officer','PoliceMan','$2y$12$5sRjlYTJ16Y7sDrXIgES2uFIRAFcsEfaiE3.oxhadupy94C.nf6qS',0);
 /*!40000 ALTER TABLE `tblofficer` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -280,10 +285,11 @@ CREATE TABLE `tblreport` (
   `ReportLatitude` varchar(255) DEFAULT NULL,
   `ReportLongitude` varchar(255) DEFAULT NULL,
   `Status` enum('Submitted','Recieved','Under-Investigation','Found','Collected','Paused','Cancelled') NOT NULL DEFAULT 'Submitted',
+  `Description` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`ReportID`),
   KEY `BikeID` (`BikeID`),
   CONSTRAINT `tblreport_ibfk_1` FOREIGN KEY (`BikeID`) REFERENCES `tblbike` (`BikeID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -293,6 +299,8 @@ CREATE TABLE `tblreport` (
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `tblreport` WRITE;
 /*!40000 ALTER TABLE `tblreport` DISABLE KEYS */;
+INSERT INTO `tblreport` VALUES
+(1,'2026-05-20 19:56:36',1,'51.90336214688882','-2.0709228515625004','Found','STOLEN!!!');
 /*!40000 ALTER TABLE `tblreport` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -317,7 +325,7 @@ CREATE TABLE `tblupdate` (
   KEY `OfficerID` (`OfficerID`),
   CONSTRAINT `tblupdate_ibfk_1` FOREIGN KEY (`ReportID`) REFERENCES `tblreport` (`ReportID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `tblupdate_ibfk_2` FOREIGN KEY (`OfficerID`) REFERENCES `tblofficer` (`OfficerID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -327,6 +335,11 @@ CREATE TABLE `tblupdate` (
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `tblupdate` WRITE;
 /*!40000 ALTER TABLE `tblupdate` DISABLE KEYS */;
+INSERT INTO `tblupdate` VALUES
+(1,'Bike Found','Bike found at X.X.X please collect from precinct ASAP',1,2,'2026-05-20 20:17:47'),
+(2,'Bike Found','Bike found at X.X.X please collect from precinct ASAP',1,2,'2026-05-20 20:28:12'),
+(3,'Bike Found','Bike found at X.X.X please collect from precinct ASAP',1,2,'2026-05-20 20:28:15'),
+(4,'Bike Found','Bike found at X.X.X collect from precinct asap',1,2,'2026-05-20 20:28:59');
 /*!40000 ALTER TABLE `tblupdate` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -341,4 +354,4 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-05-20 18:35:33
+-- Dump completed on 2026-05-20 21:36:28
