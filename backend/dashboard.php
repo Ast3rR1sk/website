@@ -63,7 +63,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_b
                 (OwnerID, AdminID, OfficerID, ActionType, ActionDescription, AffectedTable, AffectedRecordID)
                 VALUES (?, NULL, NULL, 'add_bike', ?, 'tblbike', LAST_INSERT_ID())
             ");
-            $stmt->execute([$user
+            $stmt->execute([$user_id, "Added bike {$brand} {$model}"]);
+
+            $pdo->commit();
+            $messages[] = 'Bike registered successfully.';
+
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            $errors[] = 'Failed to add bike: ' . $e->getMessage();
+        }
+    }
+}
+
+// Load owner's bikes
+$stmt = $pdo->prepare("SELECT BikeID, Brand, Model, Type, WheelSize, Colour, MPN FROM tblbike WHERE OwnerID = ? ORDER BY DateRegistered DESC");
+$stmt->execute([$user_id]);
+$bikes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Counts
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM tblbike WHERE OwnerID = ?");
+$stmt->execute([$user_id]);
+$bike_count = (int) $stmt->fetchColumn();
+
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM tblreport r JOIN tblbike b ON r.BikeID = b.BikeID WHERE b.OwnerID = ?");
+$stmt->execute([$user_id]);
+$report_count = (int) $stmt->fetchColumn();
+
+// Recent reports
+$stmt = $pdo->prepare("SELECT r.ReportDate, b.Brand, b.Model, r.ReportLocation FROM tblreport r JOIN tblbike b ON r.BikeID = b.BikeID WHERE b.OwnerID = ? ORDER BY r.ReportDate DESC LIMIT 10");
+$stmt->execute([$user_id]);
+$reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+?>
 
 <!DOCTYPE html>
 <html lang="en">

@@ -1,4 +1,5 @@
 <?php
+
 header("Content-Type: application/json");
 
 // Your Visua API key

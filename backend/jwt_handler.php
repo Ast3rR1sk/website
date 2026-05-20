@@ -1,17 +1,20 @@
 <?php
+
 /**
  * JWT Token Handler
  * Handles creation, verification, and refresh of JWT tokens
  */
 
-class JWTHandler {
+class JWTHandler
+{
     private $secret_key;
     private $algorithm = 'HS256';
     private $token_expiry = 3600; // 1 hour
     private $refresh_token_expiry = 604800; // 7 days
     private $inactivity_timeout = 900; // 15 minutes in seconds
 
-    public function __construct($secret_key = null) {
+    public function __construct($secret_key = null)
+    {
         // In production, use environment variable for secret key
         $this->secret_key = $secret_key ?? 'your-super-secret-key-change-in-production-' . date('Y');
     }
@@ -19,7 +22,8 @@ class JWTHandler {
     /**
      * Create a new JWT token
      */
-    public function createToken($data) {
+    public function createToken($data)
+    {
         $header = $this->base64UrlEncode(json_encode([
             'alg' => $this->algorithm,
             'typ' => 'JWT'
@@ -42,7 +46,8 @@ class JWTHandler {
     /**
      * Create a refresh token for extended sessions
      */
-    public function createRefreshToken($data) {
+    public function createRefreshToken($data)
+    {
         $header = $this->base64UrlEncode(json_encode([
             'alg' => $this->algorithm,
             'typ' => 'JWT'
@@ -65,7 +70,8 @@ class JWTHandler {
     /**
      * Verify and decode JWT token
      */
-    public function verifyToken($token) {
+    public function verifyToken($token)
+    {
         $parts = explode('.', $token);
 
         if (count($parts) !== 3) {
@@ -107,9 +113,10 @@ class JWTHandler {
     /**
      * Update last activity time in token
      */
-    public function updateActivity($token) {
+    public function updateActivity($token)
+    {
         $decoded = $this->verifyToken($token);
-        
+
         if (!$decoded) {
             return false;
         }
@@ -122,37 +129,40 @@ class JWTHandler {
     /**
      * Base64 URL encode
      */
-    private function base64UrlEncode($data) {
+    private function base64UrlEncode($data)
+    {
         return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
     }
 
     /**
      * Base64 URL decode
      */
-    private function base64UrlDecode($data) {
+    private function base64UrlDecode($data)
+    {
         return base64_decode(strtr($data, '-_', '+/') . str_repeat('=', strlen($data) % 4));
     }
 
     /**
      * Constant time string comparison to prevent timing attacks
      */
-    private function constantTimeComparison($known, $user) {
+    private function constantTimeComparison($known, $user)
+    {
         return hash_equals($known, $user);
     }
 
     /**
      * Get token expiry time in seconds
      */
-    public function getTokenExpiry() {
+    public function getTokenExpiry()
+    {
         return $this->token_expiry;
     }
 
     /**
      * Get inactivity timeout in seconds
      */
-    public function getInactivityTimeout() {
+    public function getInactivityTimeout()
+    {
         return $this->inactivity_timeout;
     }
 }
-
-?>

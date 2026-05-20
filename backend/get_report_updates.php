@@ -1,4 +1,5 @@
 <?php
+
 require 'db.php';
 
 $reportID = $_GET['reportID'];

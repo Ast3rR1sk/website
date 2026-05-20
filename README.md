@@ -53,6 +53,7 @@ website/
 ## File Organization By Category
 
 ### Frontend (HTML Pages)
+
 - **frontend/index.html** - Main landing page
 - **frontend/login.html** - User login form (connects to JWT backend)
 - **frontend/register.html** - User registration form
@@ -63,6 +64,7 @@ website/
 - **frontend/Shops copy.html** - Backup version of Shops page
 
 ### Backend (PHP APIs)
+
 - **backend/db_config.php** - Database connection configuration
 - **backend/jwt_handler.php** - JWT token creation, verification, and validation
 - **backend/token_middleware.php** - Middleware for validating JWT tokens
@@ -75,12 +77,14 @@ website/
 - **backend/dashboard.php** - Legacy session-based dashboard
 
 ### Assets
+
 - **assets/css/stylesheet.css** - Main styling
 - **assets/css/fonts.css** - Font definitions
 - **assets/js/menubar.js** - Mobile menu toggle functionality
 - **assets/images/** - All website images
 
 ### Database & Documentation
+
 - **database/database_setup.sql** - MySQL schema with users and refresh_tokens tables
 - **docs/PHP_SETUP_GUIDE.md** - Setup instructions for traditional authentication
 - **docs/JWT_SETUP_GUIDE.md** - Setup instructions for JWT OAuth authentication
@@ -90,15 +94,17 @@ website/
 ### In Frontend (HTML) Files
 
 **For CSS files:**
+
 ```html
 <!-- From root: -->
-<link rel="stylesheet" href="stylesheet.css">
+<link rel="stylesheet" href="stylesheet.css" />
 
 <!-- Now in frontend folder: -->
-<link rel="stylesheet" href="../assets/css/stylesheet.css">
+<link rel="stylesheet" href="../assets/css/stylesheet.css" />
 ```
 
 **For JavaScript files:**
+
 ```html
 <!-- From root: -->
 <script src="menubar.js"></script>
@@ -108,15 +114,17 @@ website/
 ```
 
 **For Images:**
+
 ```html
 <!-- From root: -->
-<img src="imgs/fish-blue.png">
+<img src="imgs/fish-blue.png" />
 
 <!-- Now in frontend folder: -->
-<img src="../assets/images/fish-blue.png">
+<img src="../assets/images/fish-blue.png" />
 ```
 
 **For Backend API calls:**
+
 ```javascript
 // From root:
 fetch('login_jwt.php', {...})
@@ -128,6 +136,7 @@ fetch('../backend/login_jwt.php', {...})
 ### In Backend (PHP) Files
 
 **For includes:**
+
 ```php
 // Before:
 include 'db_config.php';
@@ -143,6 +152,7 @@ include __DIR__ . '/jwt_handler.php';
 For the application to work correctly, configure your web server:
 
 ### Apache (.htaccess)
+
 ```apache
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -152,6 +162,7 @@ For the application to work correctly, configure your web server:
 ```
 
 ### Nginx
+
 ```nginx
 location / {
     try_files $uri $uri/ =404;
@@ -161,12 +172,14 @@ location / {
 ## Access Points
 
 ### Local Development (XAMPP/WAMP)
+
 - **Homepage:** `http://localhost/website/frontend/index.html`
 - **Login:** `http://localhost/website/frontend/login.html`
 - **Register:** `http://localhost/website/frontend/register.html`
 - **Dashboard:** `http://localhost/website/frontend/dashboard_jwt.html` (after login)
 
 ### Production
+
 - **Homepage:** `https://your-domain.com/frontend/index.html`
 - **Login:** `https://your-domain.com/frontend/login.html`
 - **Register:** `https://your-domain.com/frontend/register.html`
@@ -186,6 +199,7 @@ All HTML pages are now in the `frontend/` folder. Update navigation links:
 ## Database Files
 
 Run the SQL setup from `database/database_setup.sql`:
+
 ```sql
 -- Import in MySQL or phpMyAdmin
 SOURCE database/database_setup.sql;

@@ -1,4 +1,5 @@
 <?php
+
 require __DIR__ . '/db_config.php'; // provides $pdo
 
 // Keep errors logged but not displayed
@@ -9,7 +10,7 @@ error_reporting(E_ALL);
 header('Content-Type: application/json');
 
 // Global exception handler
-set_exception_handler(function($e) {
+set_exception_handler(function ($e) {
     error_log('Uncaught exception: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Server exception: ' . $e->getMessage()]);
@@ -17,7 +18,7 @@ set_exception_handler(function($e) {
 });
 
 // Fatal error handler
-register_shutdown_function(function() {
+register_shutdown_function(function () {
     $err = error_get_last();
     if ($err !== null) {
         $fatal = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR];

@@ -17,10 +17,11 @@
 
 1. Open MySQL command line or phpMyAdmin
 2. Run the SQL commands from `database_setup.sql`:
+
    ```sql
    CREATE DATABASE IF NOT EXISTS kates_aquatics;
    USE kates_aquatics;
-   
+
    CREATE TABLE IF NOT EXISTS users (
        id INT AUTO_INCREMENT PRIMARY KEY,
        username VARCHAR(50) NOT NULL UNIQUE,
@@ -30,7 +31,7 @@
        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
        is_active BOOLEAN DEFAULT TRUE
    );
-   
+
    CREATE INDEX idx_email ON users(email);
    CREATE INDEX idx_username ON users(username);
    ```
@@ -38,6 +39,7 @@
 ### Step 2: Update Database Credentials
 
 Edit `db_config.php` and update these variables with your MySQL credentials:
+
 ```php
 define('DB_HOST', 'localhost');      // Your MySQL host
 define('DB_USER', 'root');           // Your MySQL username
@@ -48,12 +50,14 @@ define('DB_NAME', 'kates_aquatics'); // Database name
 ### Step 3: Set Up Web Server
 
 Ensure you have a PHP-enabled web server running:
+
 - **Local Development**: Use XAMPP, WAMP, or MAMP
 - **Production**: Upload to a web hosting provider with PHP support
 
 ### Step 4: Place Files in Web Root
 
 Move all files to your web server's root directory (typically `htdocs` for XAMPP):
+
 ```
 /htdocs/website/
 ├── login.html
@@ -70,6 +74,7 @@ Move all files to your web server's root directory (typically `htdocs` for XAMPP
 ## Features
 
 ### Security
+
 - ✅ Passwords hashed using **BCRYPT** (PASSWORD_BCRYPT)
 - ✅ Prepared statements to prevent **SQL Injection**
 - ✅ Email validation
@@ -103,19 +108,21 @@ Move all files to your web server's root directory (typically `htdocs` for XAMPP
 ## Database Schema
 
 ### Users Table
-| Column | Type | Description |
-|--------|------|-------------|
-| id | INT | Primary key, auto-increment |
-| username | VARCHAR(50) | Unique username |
-| email | VARCHAR(100) | Unique email address |
-| password_hash | VARCHAR(255) | Bcrypt hashed password |
-| created_at | TIMESTAMP | Account creation time |
-| updated_at | TIMESTAMP | Last update time |
-| is_active | BOOLEAN | Account status |
+
+| Column        | Type         | Description                 |
+| ------------- | ------------ | --------------------------- |
+| id            | INT          | Primary key, auto-increment |
+| username      | VARCHAR(50)  | Unique username             |
+| email         | VARCHAR(100) | Unique email address        |
+| password_hash | VARCHAR(255) | Bcrypt hashed password      |
+| created_at    | TIMESTAMP    | Account creation time       |
+| updated_at    | TIMESTAMP    | Last update time            |
+| is_active     | BOOLEAN      | Account status              |
 
 ## Usage Examples
 
 ### Registering a User
+
 1. Navigate to `register.html`
 2. Enter username, email, password
 3. Confirm password matches
@@ -123,6 +130,7 @@ Move all files to your web server's root directory (typically `htdocs` for XAMPP
 5. Upon success, redirected to login page
 
 ### Logging In
+
 1. Navigate to `login.html`
 2. Enter email and password
 3. Optional: Check "Remember me" for cookie storage
@@ -130,7 +138,9 @@ Move all files to your web server's root directory (typically `htdocs` for XAMPP
 5. Upon success, redirected to `dashboard.php`
 
 ### Protected Pages
+
 To protect any page, add this to the top:
+
 ```php
 <?php
 session_start();
@@ -144,6 +154,7 @@ if (!isset($_SESSION['user_id'])) {
 ## Password Hashing & Verification
 
 Passwords are securely hashed using PHP's `password_hash()` function:
+
 ```php
 // Hashing during registration
 $password_hash = password_hash($password, PASSWORD_BCRYPT);
@@ -164,6 +175,7 @@ Sessions are stored in PHP's default session storage. To use database sessions i
 ## Testing
 
 ### Test Credentials
+
 1. Register a new account via `register.html`
 2. Use those credentials to login
 3. Verify dashboard appears after successful login
@@ -188,6 +200,7 @@ Sessions are stored in PHP's default session storage. To use database sessions i
 5. **Two-Factor Authentication**: Add extra security layer
 
 ## File Locations
+
 - Login: `http://localhost/website/login.html`
 - Register: `http://localhost/website/register.html`
 - Dashboard: `http://localhost/website/dashboard.php`
@@ -196,6 +209,7 @@ Sessions are stored in PHP's default session storage. To use database sessions i
 ---
 
 **Security Note**: This setup is suitable for development and learning. For production environments:
+
 - Use HTTPS (SSL/TLS)
 - Implement rate limiting on login attempts
 - Add CSRF tokens to forms

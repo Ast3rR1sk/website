@@ -1,0 +1,10 @@
+{
+  "name": "repo-standardize",
+  "private": true,
+  "devDependencies": {
+    "prettier": "^3.0.0"
+  },
+  "scripts": {
+    "format": "prettier --write \"**/*.{html,css,js,json,md}\""
+  }
+}

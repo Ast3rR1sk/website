@@ -1,223 +1,229 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Panel - Bike Registry</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../assets/css/fonts.css">
-    <link rel="stylesheet" href="../assets/css/stylesheet.css">
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
-    <link href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="../assets/css/fonts.css" />
+    <link rel="stylesheet" href="../assets/css/stylesheet.css" />
+    <link rel="stylesheet" href="../assets/css/dashboard.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap"
+      rel="stylesheet"
+    />
     <style>
-        body {
-            background: #0b1221;
-            color: #e2e8f0;
-            font-family: 'Poppins', sans-serif;
-            margin: 0;
-            min-height: 100vh;
-        }
-        .page-wrapper {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem;
-        }
-        .page-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1.75rem;
-        }
-        .page-header h1 {
-            margin: 0;
-            font-size: 2.35rem;
-            color: #a5b4fc;
-            font-family: 'Odibee Sans', cursive;
-        }
-        .page-header p {
-            margin: 0;
-            color: #cbd5e1;
-            max-width: 640px;
-        }
-        .panel {
-            background: #111827;
-            border: 1px solid #1f2937;
-            border-radius: 22px;
-            padding: 1.75rem;
-            margin-bottom: 1.75rem;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-        }
-        .panel h2 {
-            margin-top: 0;
-            color: #dbeafe;
-        }
+      body {
+        background: #0b1221;
+        color: #e2e8f0;
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        min-height: 100vh;
+      }
+      .page-wrapper {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+      }
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+      }
+      .page-header h1 {
+        margin: 0;
+        font-size: 2.35rem;
+        color: #a5b4fc;
+        font-family: 'Odibee Sans', cursive;
+      }
+      .page-header p {
+        margin: 0;
+        color: #cbd5e1;
+        max-width: 640px;
+      }
+      .panel {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 22px;
+        padding: 1.75rem;
+        margin-bottom: 1.75rem;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      }
+      .panel h2 {
+        margin-top: 0;
+        color: #dbeafe;
+      }
+      .admin-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+      .admin-form,
+      .officer-list {
+        background: #0f172a;
+        border-radius: 18px;
+        padding: 1.5rem;
+        border: 1px solid #1e293b;
+      }
+      .form-group {
+        display: grid;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      label {
+        color: #cbd5e1;
+        font-weight: 600;
+      }
+      input {
+        width: 100%;
+        padding: 0.95rem 1rem;
+        border-radius: 14px;
+        border: 1px solid #334155;
+        background: #111827;
+        color: #e2e8f0;
+        font: inherit;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.95rem 1.2rem;
+        border: none;
+        border-radius: 14px;
+        background: #8b5cf6;
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+      button:hover {
+        background: #7c3aed;
+      }
+      .message {
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+        margin-bottom: 1rem;
+      }
+      .message.error {
+        background: #1f2937;
+        border: 1px solid #f97316;
+        color: #fee2e2;
+      }
+      .message.success {
+        background: #111827;
+        border: 1px solid #22c55e;
+        color: #dcfce7;
+      }
+      .officer-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      .officer-table th,
+      .officer-table td {
+        padding: 0.95rem 0.85rem;
+        text-align: left;
+        border-bottom: 1px solid #1f2937;
+      }
+      .officer-table th {
+        color: #c7d2fe;
+        font-weight: 700;
+      }
+      .officer-table td {
+        color: #cbd5e1;
+      }
+      .table-actions button {
+        background: #ef4444;
+        padding: 0.65rem 0.9rem;
+      }
+      .table-actions button:hover {
+        background: #dc2626;
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .status-pill.reset {
+        background: #1f2937;
+        color: #fbbf24;
+      }
+      .status-pill.ok {
+        background: #111827;
+        color: #86efac;
+      }
+      @media (max-width: 900px) {
         .admin-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
+          grid-template-columns: 1fr;
         }
-        .admin-form,
-        .officer-list {
-            background: #0f172a;
-            border-radius: 18px;
-            padding: 1.5rem;
-            border: 1px solid #1e293b;
-        }
-        .form-group {
-            display: grid;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-        label {
-            color: #cbd5e1;
-            font-weight: 600;
-        }
-        input {
-            width: 100%;
-            padding: 0.95rem 1rem;
-            border-radius: 14px;
-            border: 1px solid #334155;
-            background: #111827;
-            color: #e2e8f0;
-            font: inherit;
-        }
-        button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.95rem 1.2rem;
-            border: none;
-            border-radius: 14px;
-            background: #8b5cf6;
-            color: white;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s ease;
-        }
-        button:hover {
-            background: #7c3aed;
-        }
-        .message {
-            border-radius: 14px;
-            padding: 1rem 1.1rem;
-            margin-bottom: 1rem;
-        }
-        .message.error {
-            background: #1f2937;
-            border: 1px solid #f97316;
-            color: #fee2e2;
-        }
-        .message.success {
-            background: #111827;
-            border: 1px solid #22c55e;
-            color: #dcfce7;
-        }
-        .officer-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-        .officer-table th,
-        .officer-table td {
-            padding: 0.95rem 0.85rem;
-            text-align: left;
-            border-bottom: 1px solid #1f2937;
-        }
-        .officer-table th {
-            color: #c7d2fe;
-            font-weight: 700;
-        }
-        .officer-table td {
-            color: #cbd5e1;
-        }
-        .table-actions button {
-            background: #ef4444;
-            padding: 0.65rem 0.9rem;
-        }
-        .table-actions button:hover {
-            background: #dc2626;
-        }
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.35rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-        .status-pill.reset {
-            background: #1f2937;
-            color: #fbbf24;
-        }
-        .status-pill.ok {
-            background: #111827;
-            color: #86efac;
-        }
-        @media (max-width: 900px) {
-            .admin-grid {
-                grid-template-columns: 1fr;
-            }
-        }
+      }
     </style>
-</head>
-<body>
-<section id="profile" class="section active">
-    <div class="card">
+  </head>
+  <body>
+    <section id="profile" class="section active">
+      <div class="card">
         <h2>Your Profile</h2>
 
         <div class="profile-picture-box">
-            <img id="profilePreview" src="default_profile.png">
-            <input type="file" id="profileImage" accept="image/*">
-            <button type="button" onclick="uploadProfileImage()">Upload Picture</button>
+          <img id="profilePreview" src="default_profile.png" />
+          <input type="file" id="profileImage" accept="image/*" />
+          <button type="button" onclick="uploadProfileImage()">Upload Picture</button>
         </div>
 
         <form id="profileForm">
-            <label>First Name</label>
-            <input type="text" id="fname" name="fname">
+          <label>First Name</label>
+          <input type="text" id="fname" name="fname" />
 
-            <label>Last Name</label>
-            <input type="text" id="lname" name="lname">
+          <label>Last Name</label>
+          <input type="text" id="lname" name="lname" />
 
-            <label>Email</label>
-            <input type="email" id="email" name="email">
+          <label>Email</label>
+          <input type="email" id="email" name="email" />
 
-            <button type="submit">Save Changes</button>
+          <button type="submit">Save Changes</button>
         </form>
-    </div>
-</section>
+      </div>
+    </section>
+  </body>
 
-</body>
+  <script>
+    document.addEventListener('DOMContentLoaded', loadProfile);
 
-<script>
-document.addEventListener("DOMContentLoaded", loadProfile);
+    async function loadProfile() {
+      const res = await fetch('../backend/owner_profile_api.php');
+      const data = await res.json();
 
-async function loadProfile() {
-    const res = await fetch("../backend/owner_profile_api.php");
-    const data = await res.json();
-
-    if (data.success) {
-        document.getElementById("fname").value = data.user.Fname;
-        document.getElementById("lname").value = data.user.Lname;
-        document.getElementById("email").value = data.user.Email;
+      if (data.success) {
+        document.getElementById('fname').value = data.user.Fname;
+        document.getElementById('lname').value = data.user.Lname;
+        document.getElementById('email').value = data.user.Email;
+      }
     }
-}
 
-document.getElementById("profileForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-    const formData = new FormData(e.target);
+      const formData = new FormData(e.target);
 
-    const res = await fetch("../backend/owner_profile_api.php", {
-        method: "POST",
-        body: formData
+      const res = await fetch('../backend/owner_profile_api.php', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+      document.getElementById('message').innerText = data.message;
     });
-
-    const data = await res.json();
-    document.getElementById("message").innerText = data.message;
-});
-</script>
+  </script>
+</html>

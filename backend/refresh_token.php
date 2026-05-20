@@ -1,4 +1,5 @@
 <?php
+
 header('Content-Type: application/json');
 
 require __DIR__ . '/db_config.php';   // provides $pdo

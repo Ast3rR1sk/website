@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Token Verification Middleware
  * Check and validate JWT tokens for protected endpoints
@@ -6,12 +7,13 @@
 
 include __DIR__ . '/jwt_handler.php';
 
-function verifyJWTToken() {
+function verifyJWTToken()
+{
     $jwt_handler = new JWTHandler();
-    
+
     // Get token from header or cookie
     $token = null;
-    
+
     // Check Authorization header
     $headers = getallheaders();
     if (isset($headers['Authorization'])) {
@@ -20,33 +22,34 @@ function verifyJWTToken() {
             $token = $parts[1];
         }
     }
-    
+
     // Fallback to cookie
     if (!$token && isset($_COOKIE['jwt_token'])) {
         $token = $_COOKIE['jwt_token'];
     }
-    
+
     // Fallback to POST/GET parameter
     if (!$token && isset($_REQUEST['token'])) {
         $token = $_REQUEST['token'];
     }
-    
+
     if (!$token) {
         return null;
     }
-    
+
     $decoded = $jwt_handler->verifyToken($token);
-    
+
     if ($decoded === false) {
         return null;
     }
-    
+
     return $decoded;
 }
 
-function requireJWTAuth() {
+function requireJWTAuth()
+{
     $decoded = verifyJWTToken();
-    
+
     if ($decoded === null) {
         http_response_code(401);
         header('Content-Type: application/json');
@@ -56,11 +59,12 @@ function requireJWTAuth() {
         ]);
         exit;
     }
-    
+
     return $decoded;
 }
 
-function setTokenCookie($token) {
+function setTokenCookie($token)
+{
     $jwt_handler = new JWTHandler();
     setcookie(
         'jwt_token',
@@ -72,5 +76,3 @@ function setTokenCookie($token) {
         true   // httponly
     );
 }
-
-?>

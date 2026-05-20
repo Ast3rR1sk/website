@@ -1,4 +1,5 @@
 <?php
+
 session_start();
 require 'db.php';
 
@@ -10,7 +11,7 @@ if ($_SESSION['user_type'] !== 'officer') {
 $reportID = $_POST['reportID'];
 $title = $_POST['title'];
 $desc = $_POST['desc'];
-$officerID = $_SESSION['officer_id'];
+$officerID = $_SESSION['user_id'];
 
 $stmt = $pdo->prepare("
     INSERT INTO tblUpdate (UpdateTitle, UpdateDesc, ReportID, OfficerID)

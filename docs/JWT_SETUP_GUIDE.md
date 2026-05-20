@@ -7,6 +7,7 @@ This guide covers the implementation of JWT (JSON Web Token) authentication with
 ## Files Created
 
 ### JWT Core Files
+
 1. **jwt_handler.php** - JWT token creation, verification, and refresh logic
 2. **token_middleware.php** - Middleware to verify JWT tokens on protected endpoints
 3. **login_jwt.php** - JWT-based login (replaces login_process.php)
@@ -15,6 +16,7 @@ This guide covers the implementation of JWT (JSON Web Token) authentication with
 6. **dashboard_jwt.html** - Dashboard with JWT and inactivity tracking
 
 ### Updated Files
+
 - **login.html** - Updated to use JWT backend
 - **database_setup.sql** - Updated with refresh_tokens table
 
@@ -40,6 +42,7 @@ Run this in your MySQL database to create the refresh tokens table.
 ## JWT Token Structure
 
 ### Access Token (1 hour expiry)
+
 ```json
 {
   "header": {
@@ -62,6 +65,7 @@ Run this in your MySQL database to create the refresh tokens table.
 ```
 
 ### Refresh Token (7 days expiry)
+
 ```json
 {
   "payload": {
@@ -80,6 +84,7 @@ Run this in your MySQL database to create the refresh tokens table.
 ## Configuration
 
 ### Secret Key
+
 Update the secret key in `jwt_handler.php`:
 
 ```php
@@ -87,11 +92,13 @@ private $secret_key = 'your-super-secret-key-change-in-production-' . date('Y');
 ```
 
 For production, use environment variables:
+
 ```php
 $secret_key = $_ENV['JWT_SECRET_KEY'] ?? 'fallback-key';
 ```
 
 ### Timeouts (in jwt_handler.php)
+
 ```php
 private $token_expiry = 3600;              // 1 hour in seconds
 private $refresh_token_expiry = 604800;    // 7 days in seconds
@@ -101,6 +108,7 @@ private $inactivity_timeout = 900;         // 15 minutes in seconds
 ## Authentication Flow
 
 ### Login Flow
+
 1. User submits email & password via login.html
 2. `login_jwt.php` validates credentials
 3. Password verified against bcrypt hash
@@ -111,6 +119,7 @@ private $inactivity_timeout = 900;         // 15 minutes in seconds
 8. User redirected to `dashboard_jwt.html`
 
 ### Protected Endpoint Access
+
 1. Frontend sends request with JWT token
 2. Token in Authorization header or cookie
 3. `token_middleware.php` verifies token signature
@@ -120,6 +129,7 @@ private $inactivity_timeout = 900;         // 15 minutes in seconds
 7. Returns 401 Unauthorized if invalid
 
 ### Token Refresh Flow
+
 1. Access token expires
 2. Frontend calls `refresh_token.php` with refresh token
 3. Refresh token validated
@@ -129,6 +139,7 @@ private $inactivity_timeout = 900;         // 15 minutes in seconds
 7. New access token returned
 
 ### Logout Flow
+
 1. User clicks logout
 2. `logout_jwt.php` called
 3. Refresh token revoked in database
@@ -138,12 +149,14 @@ private $inactivity_timeout = 900;         // 15 minutes in seconds
 ## Inactivity Timeout (15 Minutes)
 
 ### How It Works
+
 - Tracked in `dashboard_jwt.html` using JavaScript
 - Monitors: mouse movement, keyboard input, scroll, touch, click
 - Displays warning when 1 minute remains
 - Auto-logs out when timeout reached
 
 ### Events Tracked
+
 - `mousedown`
 - `keydown`
 - `scroll`
@@ -151,6 +164,7 @@ private $inactivity_timeout = 900;         // 15 minutes in seconds
 - `click`
 
 ### Timer Display
+
 ```javascript
 Time Until Auto-Logout: MM:SS (updates every second)
 Last Activity: X minutes ago
@@ -159,7 +173,9 @@ Last Activity: X minutes ago
 ## API Endpoints
 
 ### POST /login_jwt.php
+
 **Request:**
+
 ```
 email=user@example.com
 password=password123
@@ -167,6 +183,7 @@ remember=1 (optional)
 ```
 
 **Response (Success):**
+
 ```json
 {
   "success": true,
@@ -180,6 +197,7 @@ remember=1 (optional)
 ```
 
 **Response (Error):**
+
 ```json
 {
   "success": false,
@@ -188,12 +206,15 @@ remember=1 (optional)
 ```
 
 ### POST /refresh_token.php
+
 **Request:**
+
 ```
 refresh_token=eyJ0eXAiOiJKV1QiLC...
 ```
 
 **Response (Success):**
+
 ```json
 {
   "success": true,
@@ -204,12 +225,15 @@ refresh_token=eyJ0eXAiOiJKV1QiLC...
 ```
 
 ### POST /logout_jwt.php
+
 **Request:**
+
 ```
 refresh_token=eyJ0eXAiOiJKV1QiLC... (optional)
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -220,6 +244,7 @@ refresh_token=eyJ0eXAiOiJKV1QiLC... (optional)
 ## Using JWT in Protected Pages
 
 ### PHP Backend Protection
+
 ```php
 <?php
 include 'token_middleware.php';
@@ -235,7 +260,9 @@ $email = $decoded['data']['email'];
 ```
 
 ### Frontend Token Access
+
 Access tokens are in HTTP-only cookies, so not directly accessible to JavaScript. However, you can:
+
 1. Store user data in `sessionStorage` after login
 2. Use refresh endpoint to validate token is still valid
 3. Check inactivity timer
@@ -243,6 +270,7 @@ Access tokens are in HTTP-only cookies, so not directly accessible to JavaScript
 ## Security Best Practices
 
 ### ✅ Implemented
+
 - HMAC SHA-256 signature verification
 - HTTP-only cookies for access tokens
 - Constant-time string comparison (prevent timing attacks)
@@ -251,6 +279,7 @@ Access tokens are in HTTP-only cookies, so not directly accessible to JavaScript
 - Refresh token database revocation
 
 ### ⚠️ For Production
+
 1. **Use HTTPS Only**
    - Set `secure=true` in setcookie()
    - Tokens exposed in transit if not encrypted
@@ -279,21 +308,25 @@ Access tokens are in HTTP-only cookies, so not directly accessible to JavaScript
 ## Troubleshooting
 
 ### "Unauthorized" Error
+
 - Check if token is in cookie or header
 - Verify secret key matches in jwt_handler
 - Check token hasn't expired
 
 ### Token Not Refreshing
+
 - Verify refresh token in database
 - Check expires_at timestamp
 - Ensure refresh token endpoint is accessible
 
 ### Auto-logout Not Working
+
 - Check browser console for errors
 - Verify JavaScript is enabled
 - Check if activity events are being tracked
 
 ### Inactivity Timer Showing Wrong Time
+
 - Clear browser cache
 - Check system time is correct
 - Verify token_middleware calculations
@@ -301,18 +334,21 @@ Access tokens are in HTTP-only cookies, so not directly accessible to JavaScript
 ## Testing
 
 ### Test Login with JWT
+
 ```bash
 curl -X POST http://localhost/website/login_jwt.php \
   -d "email=test@example.com&password=password123"
 ```
 
 ### Test Token Refresh
+
 ```bash
 curl -X POST http://localhost/website/refresh_token.php \
   -d "refresh_token=TOKEN_HERE"
 ```
 
 ### Test Protected Endpoint
+
 ```bash
 curl -X POST http://localhost/website/logout_jwt.php \
   -H "Authorization: Bearer TOKEN_HERE"

@@ -1,4 +1,5 @@
 <?php
+
 header('Content-Type: application/json');
 
 require __DIR__ . '/token_middleware.php';
@@ -33,4 +34,3 @@ echo json_encode([
     'success' => false,
     'message' => 'Method not allowed'
 ]);
-

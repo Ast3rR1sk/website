@@ -1,265 +1,286 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Panel - Bike Registry</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../assets/css/fonts.css">
-    <link rel="stylesheet" href="../assets/css/stylesheet.css">
-    <link href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="../assets/css/fonts.css" />
+    <link rel="stylesheet" href="../assets/css/stylesheet.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap"
+      rel="stylesheet"
+    />
     <style>
-        body {
-            background: #0b1221;
-            color: #e2e8f0;
-            font-family: 'Poppins', sans-serif;
-            margin: 0;
-            min-height: 100vh;
-        }
-        .page-wrapper {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem;
-        }
-        .page-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1.75rem;
-        }
-        .page-header h1 {
-            margin: 0;
-            font-size: 2.35rem;
-            color: #a5b4fc;
-            font-family: 'Odibee Sans', cursive;
-        }
-        .page-header p {
-            margin: 0;
-            color: #cbd5e1;
-            max-width: 640px;
-        }
-        .panel {
-            background: #111827;
-            border: 1px solid #1f2937;
-            border-radius: 22px;
-            padding: 1.75rem;
-            margin-bottom: 1.75rem;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-        }
-        .panel h2 {
-            margin-top: 0;
-            color: #dbeafe;
-        }
+      body {
+        background: #0b1221;
+        color: #e2e8f0;
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        min-height: 100vh;
+      }
+      .page-wrapper {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+      }
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+      }
+      .page-header h1 {
+        margin: 0;
+        font-size: 2.35rem;
+        color: #a5b4fc;
+        font-family: 'Odibee Sans', cursive;
+      }
+      .page-header p {
+        margin: 0;
+        color: #cbd5e1;
+        max-width: 640px;
+      }
+      .panel {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 22px;
+        padding: 1.75rem;
+        margin-bottom: 1.75rem;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      }
+      .panel h2 {
+        margin-top: 0;
+        color: #dbeafe;
+      }
+      .admin-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+      .admin-form,
+      .officer-list {
+        background: #0f172a;
+        border-radius: 18px;
+        padding: 1.5rem;
+        border: 1px solid #1e293b;
+      }
+      .form-group {
+        display: grid;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      label {
+        color: #cbd5e1;
+        font-weight: 600;
+      }
+      input {
+        width: 100%;
+        padding: 0.95rem 1rem;
+        border-radius: 14px;
+        border: 1px solid #334155;
+        background: #111827;
+        color: #e2e8f0;
+        font: inherit;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.95rem 1.2rem;
+        border: none;
+        border-radius: 14px;
+        background: #8b5cf6;
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+      button:hover {
+        background: #7c3aed;
+      }
+      .message {
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+        margin-bottom: 1rem;
+      }
+      .message.error {
+        background: #1f2937;
+        border: 1px solid #f97316;
+        color: #fee2e2;
+      }
+      .message.success {
+        background: #111827;
+        border: 1px solid #22c55e;
+        color: #dcfce7;
+      }
+      .officer-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      .officer-table th,
+      .officer-table td {
+        padding: 0.95rem 0.85rem;
+        text-align: left;
+        border-bottom: 1px solid #1f2937;
+      }
+      .officer-table th {
+        color: #c7d2fe;
+        font-weight: 700;
+      }
+      .officer-table td {
+        color: #cbd5e1;
+      }
+      .table-actions button {
+        background: #ef4444;
+        padding: 0.65rem 0.9rem;
+      }
+      .table-actions button:hover {
+        background: #dc2626;
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .status-pill.reset {
+        background: #1f2937;
+        color: #fbbf24;
+      }
+      .status-pill.ok {
+        background: #111827;
+        color: #86efac;
+      }
+      @media (max-width: 900px) {
         .admin-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
+          grid-template-columns: 1fr;
         }
-        .admin-form,
-        .officer-list {
-            background: #0f172a;
-            border-radius: 18px;
-            padding: 1.5rem;
-            border: 1px solid #1e293b;
-        }
-        .form-group {
-            display: grid;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-        label {
-            color: #cbd5e1;
-            font-weight: 600;
-        }
-        input {
-            width: 100%;
-            padding: 0.95rem 1rem;
-            border-radius: 14px;
-            border: 1px solid #334155;
-            background: #111827;
-            color: #e2e8f0;
-            font: inherit;
-        }
-        button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.95rem 1.2rem;
-            border: none;
-            border-radius: 14px;
-            background: #8b5cf6;
-            color: white;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s ease;
-        }
-        button:hover {
-            background: #7c3aed;
-        }
-        .message {
-            border-radius: 14px;
-            padding: 1rem 1.1rem;
-            margin-bottom: 1rem;
-        }
-        .message.error {
-            background: #1f2937;
-            border: 1px solid #f97316;
-            color: #fee2e2;
-        }
-        .message.success {
-            background: #111827;
-            border: 1px solid #22c55e;
-            color: #dcfce7;
-        }
-        .officer-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-        .officer-table th,
-        .officer-table td {
-            padding: 0.95rem 0.85rem;
-            text-align: left;
-            border-bottom: 1px solid #1f2937;
-        }
-        .officer-table th {
-            color: #c7d2fe;
-            font-weight: 700;
-        }
-        .officer-table td {
-            color: #cbd5e1;
-        }
-        .table-actions button {
-            background: #ef4444;
-            padding: 0.65rem 0.9rem;
-        }
-        .table-actions button:hover {
-            background: #dc2626;
-        }
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.35rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-        .status-pill.reset {
-            background: #1f2937;
-            color: #fbbf24;
-        }
-        .status-pill.ok {
-            background: #111827;
-            color: #86efac;
-        }
-        @media (max-width: 900px) {
-            .admin-grid {
-                grid-template-columns: 1fr;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div id="navbar-container"></div>
     <main class="page-wrapper">
-        <section class="page-header">
-            <div>
-                <h1>Admin Panel</h1>
-                <p>Use this page to add and manage officer accounts for your bike registry team.</p>
-            </div>
-        </section>
+      <section class="page-header">
+        <div>
+          <h1>Admin Panel</h1>
+          <p>Use this page to add and manage officer accounts for your bike registry team.</p>
+        </div>
+      </section>
 
-        <section class="panel admin-grid">
-            <div class="admin-form">
-                <h2>Create Officer</h2>
-                <div id="messageContainer"></div>
-                <form id="officerForm">
-                    <div class="form-group">
-                        <label for="email">Officer Email</label>
-                        <input id="email" name="email" type="email" required placeholder="officer@example.com">
-                    </div>
-                    <div class="form-group">
-                        <label for="fname">First Name</label>
-                        <input id="fname" name="fname" type="text" required placeholder="First name">
-                    </div>
-                    <div class="form-group">
-                        <label for="lname">Last Name</label>
-                        <input id="lname" name="lname" type="text" required placeholder="Last name">
-                    </div>
-                    <div class="form-group">
-                        <label for="password">Temporary Password</label>
-                        <input id="password" name="password" type="password" required minlength="6" placeholder="Minimum 6 characters">
-                    </div>
-                    <button type="submit">Add Officer</button>
-                </form>
+      <section class="panel admin-grid">
+        <div class="admin-form">
+          <h2>Create Officer</h2>
+          <div id="messageContainer"></div>
+          <form id="officerForm">
+            <div class="form-group">
+              <label for="email">Officer Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="officer@example.com"
+              />
             </div>
+            <div class="form-group">
+              <label for="fname">First Name</label>
+              <input id="fname" name="fname" type="text" required placeholder="First name" />
+            </div>
+            <div class="form-group">
+              <label for="lname">Last Name</label>
+              <input id="lname" name="lname" type="text" required placeholder="Last name" />
+            </div>
+            <div class="form-group">
+              <label for="password">Temporary Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                minlength="6"
+                placeholder="Minimum 6 characters"
+              />
+            </div>
+            <button type="submit">Add Officer</button>
+          </form>
+        </div>
 
-            <div class="officer-list">
-                <h2>Officer Accounts</h2>
-                <p>View, refresh, or delete officer accounts managed by your admin account.</p>
-                <div id="officerListContainer">
-                    <table class="officer-table">
-                        <thead>
-                            <tr>
-                                <th>Email</th>
-                                <th>Name</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="officerTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
+        <div class="officer-list">
+          <h2>Officer Accounts</h2>
+          <p>View, refresh, or delete officer accounts managed by your admin account.</p>
+          <div id="officerListContainer">
+            <table class="officer-table">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="officerTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
 
     <script src="../assets/js/nav.js"></script>
     <script src="../assets/js/menubar.js"></script>
     <script>
-        const apiUrl = '../backend/admin_officers_api.php';
-        const officerForm = document.getElementById('officerForm');
-        const messageContainer = document.getElementById('messageContainer');
-        const officerTableBody = document.getElementById('officerTableBody');
+      const apiUrl = '../backend/admin_officers_api.php';
+      const officerForm = document.getElementById('officerForm');
+      const messageContainer = document.getElementById('messageContainer');
+      const officerTableBody = document.getElementById('officerTableBody');
 
-        function showMessage(message, type = 'success') {
-            messageContainer.innerHTML = `<div class="message ${type}">${message}</div>`;
-        }
+      function showMessage(message, type = 'success') {
+        messageContainer.innerHTML = `<div class="message ${type}">${message}</div>`;
+      }
 
-        function clearMessage() {
-            messageContainer.innerHTML = '';
-        }
+      function clearMessage() {
+        messageContainer.innerHTML = '';
+      }
 
-        function formatStatus(mustReset) {
-            return `<span class="status-pill ${mustReset ? 'reset' : 'ok'}">${mustReset ? 'Reset required' : 'Active'}</span>`;
-        }
+      function formatStatus(mustReset) {
+        return `<span class="status-pill ${mustReset ? 'reset' : 'ok'}">${mustReset ? 'Reset required' : 'Active'}</span>`;
+      }
 
-        async function loadOfficers() {
-            try {
-                const response = await fetch(apiUrl, { method: 'GET' });
-                const data = await response.json();
+      async function loadOfficers() {
+        try {
+          const response = await fetch(apiUrl, { method: 'GET' });
+          const data = await response.json();
 
-                if (!data.success) {
-                    if (response.status === 401) {
-                        showMessage('Please log in as an admin to manage officer accounts.', 'error');
-                        officerTableBody.innerHTML = '';
-                        return;
-                    }
-                    showMessage(data.message || 'Failed to load officers.', 'error');
-                    return;
-                }
+          if (!data.success) {
+            if (response.status === 401) {
+              showMessage('Please log in as an admin to manage officer accounts.', 'error');
+              officerTableBody.innerHTML = '';
+              return;
+            }
+            showMessage(data.message || 'Failed to load officers.', 'error');
+            return;
+          }
 
-                if (!data.officers.length) {
-                    officerTableBody.innerHTML = '<tr><td colspan="4">No officer accounts found.</td></tr>';
-                    return;
-                }
+          if (!data.officers.length) {
+            officerTableBody.innerHTML = '<tr><td colspan="4">No officer accounts found.</td></tr>';
+            return;
+          }
 
-                officerTableBody.innerHTML = data.officers.map(officer => `
+          officerTableBody.innerHTML = data.officers
+            .map(
+              (officer) => `
                     <tr>
                         <td>${officer.Email}</td>
                         <td>${officer.Fname} ${officer.Lname}</td>
@@ -268,64 +289,66 @@
                             <button data-id="${officer.OfficerID}">Delete</button>
                         </td>
                     </tr>
-                `).join('');
+                `
+            )
+            .join('');
 
-                document.querySelectorAll('.table-actions button').forEach(button => {
-                    button.addEventListener('click', () => deleteOfficer(button.dataset.id));
-                });
-            } catch (error) {
-                showMessage('Unable to load officer accounts. Please try again.', 'error');
-            }
+          document.querySelectorAll('.table-actions button').forEach((button) => {
+            button.addEventListener('click', () => deleteOfficer(button.dataset.id));
+          });
+        } catch (error) {
+          showMessage('Unable to load officer accounts. Please try again.', 'error');
+        }
+      }
+
+      async function deleteOfficer(officerId) {
+        if (!confirm('Delete this officer account? This cannot be undone.')) {
+          return;
         }
 
-        async function deleteOfficer(officerId) {
-            if (!confirm('Delete this officer account? This cannot be undone.')) {
-                return;
-            }
+        try {
+          const formData = new FormData();
+          formData.append('action', 'delete_officer');
+          formData.append('officer_id', officerId);
 
-            try {
-                const formData = new FormData();
-                formData.append('action', 'delete_officer');
-                formData.append('officer_id', officerId);
+          const response = await fetch(apiUrl, { method: 'POST', body: formData });
+          const data = await response.json();
 
-                const response = await fetch(apiUrl, { method: 'POST', body: formData });
-                const data = await response.json();
-
-                if (data.success) {
-                    showMessage(data.message, 'success');
-                    loadOfficers();
-                } else {
-                    showMessage(data.message || 'Unable to delete officer.', 'error');
-                }
-            } catch (error) {
-                showMessage('Unable to delete officer. Please try again.', 'error');
-            }
+          if (data.success) {
+            showMessage(data.message, 'success');
+            loadOfficers();
+          } else {
+            showMessage(data.message || 'Unable to delete officer.', 'error');
+          }
+        } catch (error) {
+          showMessage('Unable to delete officer. Please try again.', 'error');
         }
+      }
 
-        officerForm.addEventListener('submit', async event => {
-            event.preventDefault();
-            clearMessage();
+      officerForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearMessage();
 
-            const formData = new FormData(officerForm);
-            formData.append('action', 'add_officer');
+        const formData = new FormData(officerForm);
+        formData.append('action', 'add_officer');
 
-            try {
-                const response = await fetch(apiUrl, { method: 'POST', body: formData });
-                const data = await response.json();
+        try {
+          const response = await fetch(apiUrl, { method: 'POST', body: formData });
+          const data = await response.json();
 
-                if (data.success) {
-                    showMessage(data.message, 'success');
-                    officerForm.reset();
-                    loadOfficers();
-                } else {
-                    showMessage(data.message || 'Unable to add officer.', 'error');
-                }
-            } catch (error) {
-                showMessage('Unable to add officer. Please try again.', 'error');
-            }
-        });
+          if (data.success) {
+            showMessage(data.message, 'success');
+            officerForm.reset();
+            loadOfficers();
+          } else {
+            showMessage(data.message || 'Unable to add officer.', 'error');
+          }
+        } catch (error) {
+          showMessage('Unable to add officer. Please try again.', 'error');
+        }
+      });
 
-        document.addEventListener('DOMContentLoaded', loadOfficers);
+      document.addEventListener('DOMContentLoaded', loadOfficers);
     </script>
-</body>
+  </body>
 </html>

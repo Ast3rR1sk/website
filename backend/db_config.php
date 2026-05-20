@@ -1,4 +1,5 @@
 <?php
+
 // Database Configuration (PDO)
 define('DB_HOST', 'localhost');
 define('DB_USER', 'root');

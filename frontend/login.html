@@ -1,226 +1,248 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
+  <head>
     <title>Login - Bike Registry</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../assets/css/stylesheet.css">
-    <link rel="stylesheet" href="../assets/css/fonts.css">
-    <link href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap" rel="stylesheet">    
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="../assets/css/stylesheet.css" />
+    <link rel="stylesheet" href="../assets/css/fonts.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+      rel="stylesheet"
+    />
     <style>
-        .login-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 80vh;
-            background-color: #151515;
-        }
+      .login-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+        background-color: #151515;
+      }
 
+      .login-box {
+        background-color: #e7e9ec;
+        padding: 2.5rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .login-box h1 {
+        color: #726da8;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-family: 'Odibee Sans', cursive;
+        font-size: 2rem;
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #726da8;
+        font-weight: 600;
+        font-family: 'Poppins', sans-serif;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #726da8;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-family: 'Poppins', sans-serif;
+        box-sizing: border-box;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #a0d2db;
+        background-color: #f9f9f9;
+      }
+
+      .remember-me {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        font-family: 'Poppins', sans-serif;
+      }
+
+      .remember-me input {
+        margin-right: 0.5rem;
+        width: auto;
+        cursor: pointer;
+      }
+
+      .remember-me label {
+        margin: 0;
+        color: #726da8;
+        cursor: pointer;
+        font-weight: 400;
+      }
+
+      .login-btn {
+        width: 100%;
+        padding: 0.75rem;
+        background-color: #a0d2db;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: 'Poppins', sans-serif;
+        transition: background-color 0.3s;
+      }
+
+      .login-btn:hover {
+        background-color: #726da8;
+      }
+
+      .signup-link {
+        text-align: center;
+        margin-top: 1rem;
+        color: #726da8;
+        font-family: 'Poppins', sans-serif;
+      }
+
+      .signup-link a {
+        color: #a0d2db;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .signup-link a:hover {
+        text-decoration: underline;
+      }
+
+      .error-message {
+        color: #e74c3c;
+        text-align: center;
+        margin-bottom: 1rem;
+        font-family: 'Poppins', sans-serif;
+        display: none;
+      }
+
+      @media (max-width: 768px) {
         .login-box {
-            background-color: #e7e9ec;
-            padding: 2.5rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-            width: 100%;
-            max-width: 420px;
+          margin: 1rem;
+          padding: 2rem;
         }
 
-        .login-box h1 {
-            color: #726da8;
-            text-align: center;
-            margin-bottom: 1.5rem;
-            font-family: 'Odibee Sans', cursive;
-            font-size: 2rem;
+        .login-container {
+          padding: 1rem;
         }
-
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: #726da8;
-            font-weight: 600;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 0.75rem;
-            border: 2px solid #726da8;
-            border-radius: 4px;
-            font-size: 1rem;
-            font-family: 'Poppins', sans-serif;
-            box-sizing: border-box;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #a0d2db;
-            background-color: #f9f9f9;
-        }
-
-        .remember-me {
-            display: flex;
-            align-items: center;
-            margin-bottom: 1.5rem;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        .remember-me input {
-            margin-right: 0.5rem;
-            width: auto;
-            cursor: pointer;
-        }
-
-        .remember-me label {
-            margin: 0;
-            color: #726da8;
-            cursor: pointer;
-            font-weight: 400;
-        }
-
-        .login-btn {
-            width: 100%;
-            padding: 0.75rem;
-            background-color: #a0d2db;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: 'Poppins', sans-serif;
-            transition: background-color 0.3s;
-        }
-
-        .login-btn:hover {
-            background-color: #726da8;
-        }
-
-        .signup-link {
-            text-align: center;
-            margin-top: 1rem;
-            color: #726da8;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        .signup-link a {
-            color: #a0d2db;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .signup-link a:hover {
-            text-decoration: underline;
-        }
-
-        .error-message {
-            color: #e74c3c;
-            text-align: center;
-            margin-bottom: 1rem;
-            font-family: 'Poppins', sans-serif;
-            display: none;
-        }
-
-        @media (max-width: 768px) {
-            .login-box {
-                margin: 1rem;
-                padding: 2rem;
-            }
-
-            .login-container {
-                padding: 1rem;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div id="navbar-container"></div>
 
     <div class="login-container">
-        <div class="login-box">
-            <h1>Login</h1>
-            <p style="color:#726da8; text-align:center; margin-bottom:1rem; font-family:'Poppins',sans-serif;">Owners, admins, and officers can sign in here.</p>
-            <div class="error-message" id="errorMessage"></div>
-            <form id="loginForm">
-                <div class="form-group">
-                    <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" required placeholder="Enter your email">
-                </div>
+      <div class="login-box">
+        <h1>Login</h1>
+        <p
+          style="
+            color: #726da8;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: 'Poppins', sans-serif;
+          "
+        >
+          Owners, admins, and officers can sign in here.
+        </p>
+        <div class="error-message" id="errorMessage"></div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="Enter your email" />
+          </div>
 
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required placeholder="Enter your password">
-                </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              placeholder="Enter your password"
+            />
+          </div>
 
-                <div class="remember-me">
-                    <input type="checkbox" id="remember" name="remember">
-                    <label for="remember">Remember me</label>
-                </div>
+          <div class="remember-me">
+            <input type="checkbox" id="remember" name="remember" />
+            <label for="remember">Remember me</label>
+          </div>
 
-                <button type="submit" class="login-btn">Login</button>
-            </form>
+          <button type="submit" class="login-btn">Login</button>
+        </form>
 
-            <div class="signup-link">
-                Don't have an account? <a href="register.html">Sign up here</a>
-            </div>
+        <div class="signup-link">
+          Don't have an account?
+          <a href="register.html">Sign up here</a>
         </div>
+      </div>
     </div>
 
     <script src="../assets/js/nav.js"></script>
     <script src="../assets/js/menubar.js"></script>
     <script>
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const remember = document.getElementById('remember').checked;
-            const errorMessage = document.getElementById('errorMessage');
-            const loginBtn = document.querySelector('.login-btn');
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const remember = document.getElementById('remember').checked;
+        const errorMessage = document.getElementById('errorMessage');
+        const loginBtn = document.querySelector('.login-btn');
 
-            errorMessage.style.display = 'none';
+        errorMessage.style.display = 'none';
 
-            if (!email || !password) {
-                errorMessage.textContent = 'Please fill in all fields';
-                errorMessage.style.display = 'block';
-                return;
+        if (!email || !password) {
+          errorMessage.textContent = 'Please fill in all fields';
+          errorMessage.style.display = 'block';
+          return;
+        }
+
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Logging in...';
+
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('password', password);
+        if (remember) {
+          formData.append('remember', '1');
+        }
+
+        fetch('../backend/login_process.php', {
+          method: 'POST',
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              window.location.href = data.redirect || '../backend/dashboard.php';
+            } else {
+              errorMessage.textContent = data.message;
+              errorMessage.style.display = 'block';
+              loginBtn.disabled = false;
+              loginBtn.textContent = 'Login';
             }
-
-            loginBtn.disabled = true;
-            loginBtn.textContent = 'Logging in...';
-
-            const formData = new FormData();
-            formData.append('email', email);
-            formData.append('password', password);
-            if (remember) {
-                formData.append('remember', '1');
-            }
-
-            fetch('../backend/login_process.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    window.location.href = data.redirect || '../backend/dashboard.php';
-                } else {
-                    errorMessage.textContent = data.message;
-                    errorMessage.style.display = 'block';
-                    loginBtn.disabled = false;
-                    loginBtn.textContent = 'Login';
-                }
-            })
-            .catch(() => {
-                errorMessage.textContent = 'An error occurred. Please try again.';
-                errorMessage.style.display = 'block';
-                loginBtn.disabled = false;
-                loginBtn.textContent = 'Login';
-            });
-        });
+          })
+          .catch(() => {
+            errorMessage.textContent = 'An error occurred. Please try again.';
+            errorMessage.style.display = 'block';
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Login';
+          });
+      });
     </script>
-</body>
+  </body>
 </html>

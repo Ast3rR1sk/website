@@ -1,4 +1,5 @@
 <?php
+
 session_start();
 header('Content-Type: application/json');
 
@@ -105,11 +106,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ");
 
             foreach ($_FILES['images']['tmp_name'] as $i => $tmp) {
-                if ($_FILES['images']['error'][$i] !== UPLOAD_ERR_OK) continue;
-                if (!is_uploaded_file($tmp)) continue;
+                if ($_FILES['images']['error'][$i] !== UPLOAD_ERR_OK) {
+                    continue;
+                }
+                if (!is_uploaded_file($tmp)) {
+                    continue;
+                }
 
                 $data = file_get_contents($tmp);
-                if ($data === false) continue;
+                if ($data === false) {
+                    continue;
+                }
 
                 $imgStmt->execute([$bike_id, $data]);
             }
