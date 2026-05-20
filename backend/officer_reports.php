@@ -35,7 +35,8 @@ async function loadReports() {
             <h2>${r.Brand} ${r.Model}</h2>
             <p><strong>Owner:</strong> ${r.OwnerName}</p>
             <p><strong>Reported:</strong> ${r.ReportDate}</p>
-            <p><strong>Last Seen:</strong> ${r.ReportLocation}</p>
+            <p><strong>Last Seen:</strong> ${r.ReportLatitude}, ${r.ReportLongitude}</p>
+            <p><strong>Description:</strong> ${r.Description}</p>
         </div>
     `).join("");
 

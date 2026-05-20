@@ -7,7 +7,7 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {
 }
 
 require __DIR__ . '/db_config.php'; // provides $pdo (PDO)
-require __DIR__ . '/audit_helper.php'; // you already use db_transactional_queries
+require __DIR__ . '/db_handler.php'; // you already use db_transactional_queries
 
 $officer_id = $_SESSION['user_id'];
 $errors = [];

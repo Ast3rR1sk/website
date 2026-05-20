@@ -41,7 +41,7 @@ async function loadReports() {
   const res = await fetch('../backend/owner_reports_api.php');
   const data = await res.json();
   document.getElementById('reportList').innerHTML = data.reports
-    .map((r) => `<div>${r.ReportDate} — ${r.ReportLocation}</div>`)
+    .map((r) => `<div>${r.ReportDate} — ${r.ReportLatitude}, ${r.ReportLongitude}</div>`)
     .join('');
 }
 

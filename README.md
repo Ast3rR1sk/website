@@ -255,28 +255,29 @@ Read these files in the `docs/` folder for detailed setup instructions.
 - **Overview:** This project can be hosted on Plesk, but a few server-side settings and install steps are required. The items below describe what to check or run on the Plesk subscription/server.
 
 - **Minimum requirements:**
-    - PHP >= 8.0 (8.4 recommended)
-    - MySQL/MariaDB database
-    - CLI `php` available for Composer tasks
+  - PHP >= 8.0 (8.4 recommended)
+  - MySQL/MariaDB database
+  - CLI `php` available for Composer tasks
 
 - **Required PHP extensions:** enable `pdo_mysql`, `openssl`, `mbstring`, `fileinfo`, `gd`, `curl`.
 
 - **Recommended php.ini settings:** (adjust in Plesk PHP Settings)
-    - `post_max_size = 32M`
-    - `upload_max_filesize = 16M` (or larger for images)
-    - `max_execution_time = 120`
-    - `memory_limit = 256M`
+  - `post_max_size = 32M`
+  - `upload_max_filesize = 16M` (or larger for images)
+  - `max_execution_time = 120`
+  - `memory_limit = 256M`
 
 - **Document root:**
-    - In Plesk, set the domain's Document Root to the folder that contains the public `index.html` you want served (for example, `httpdocs` or the repository root if you copy files there). The front-end pages live in the `frontend/` folder; if you want `https://example.com/` to serve the frontend, point document root to the repository root and use `/frontend/index.html` or configure a redirect.
+  - In Plesk, set the domain's Document Root to the folder that contains the public `index.html` you want served (for example, `httpdocs` or the repository root if you copy files there). The front-end pages live in the `frontend/` folder; if you want `https://example.com/` to serve the frontend, point document root to the repository root and use `/frontend/index.html` or configure a redirect.
 
 - **Database setup:**
-    1. Create a database in Plesk and a database user.
- 2. Import `database/database_setup.sql` using phpMyAdmin or the Plesk database import tool.
- 3. Update `backend/db_config.php` with the Plesk-provided database credentials or modify the file to read credentials from environment variables (recommended).
+  1. Create a database in Plesk and a database user.
+
+2.  Import `database/database_setup.sql` using phpMyAdmin or the Plesk database import tool.
+3.  Update `backend/db_config.php` with the Plesk-provided database credentials or modify the file to read credentials from environment variables (recommended).
 
 - **Composer (PHP dependencies):**
-    - Use Plesk's Composer support (recommended) or SSH into the server and run:
+  - Use Plesk's Composer support (recommended) or SSH into the server and run:
 
 ```bash
 cd /path/to/your/site
@@ -286,11 +287,11 @@ composer install --no-dev --optimize-autoloader
     - If `composer` is not available, you can install it via Plesk UI or `sudo apt install composer` (server permissions required).
 
 - **Node / Prettier / Development tools:**
-    - Do NOT rely on Node or `node_modules` on the production Plesk server. Formatting tools (Prettier) are development-time only. Run `npm run format` locally and commit the formatted files before deploying.
-    - If you accidentally deployed `node_modules/`, remove it on the server to reduce disk usage: `rm -rf node_modules`.
+  - Do NOT rely on Node or `node_modules` on the production Plesk server. Formatting tools (Prettier) are development-time only. Run `npm run format` locally and commit the formatted files before deploying.
+  - If you accidentally deployed `node_modules/`, remove it on the server to reduce disk usage: `rm -rf node_modules`.
 
 - **File permissions & ownership:**
-    - Ensure files are owned by the subscription user (Plesk user) and the webserver user can read the files. Example (SSH):
+  - Ensure files are owned by the subscription user (Plesk user) and the webserver user can read the files. Example (SSH):
 
 ```bash
 cd /var/www/vhosts/example.com/httpdocs
@@ -302,20 +303,21 @@ find . -type f -exec chmod 644 {} \;
     - If your application writes files to disk (not typical here — images are stored in the DB), ensure those directories are writable by the webserver user.
 
 - **SSL / HTTPS:**
-    - Enable SSL via Plesk (Let's Encrypt or your certificate) and force HTTPS in the domain settings.
+  - Enable SSL via Plesk (Let's Encrypt or your certificate) and force HTTPS in the domain settings.
 
 - **Cron / Background jobs:**
-    - If you plan to run scheduled tasks, add them under the Plesk Scheduled Tasks with the correct PHP binary path.
+  - If you plan to run scheduled tasks, add them under the Plesk Scheduled Tasks with the correct PHP binary path.
 
 - **Post-deploy checklist:**
-    1. Import DB and update `backend/db_config.php`.
- 2. Ensure required PHP extensions are enabled.
- 3. Verify `frontend/index.html` and `frontend/login.html` are accessible.
- 4. Test registration and login flows.
+  1. Import DB and update `backend/db_config.php`.
+
+2.  Ensure required PHP extensions are enabled.
+3.  Verify `frontend/index.html` and `frontend/login.html` are accessible.
+4.  Test registration and login flows.
 
 - **Troubleshooting notes:**
-    - If file uploads fail, check `upload_max_filesize` and `post_max_size` in Plesk PHP settings.
-    - If database connections fail, confirm host, DB user, password, and that the DB user is allowed to connect from the host.
-    - If JWT or cryptography functions fail, ensure `openssl` is enabled in PHP.
+  - If file uploads fail, check `upload_max_filesize` and `post_max_size` in Plesk PHP settings.
+  - If database connections fail, confirm host, DB user, password, and that the DB user is allowed to connect from the host.
+  - If JWT or cryptography functions fail, ensure `openssl` is enabled in PHP.
 
 Add any hosting-specific secrets (DB credentials, JWT keys) to the server outside version control and reference them from `backend/db_config.php` or a small bootstrap file.

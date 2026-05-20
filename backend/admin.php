@@ -104,7 +104,7 @@ $owner_count = $stmt->fetchColumn();
    RECENT REPORTS
 ----------------------------------------------------------- */
 $stmt = $pdo->prepare("
-    SELECT r.ReportID, r.ReportDate, r.ReportLocation,
+    SELECT r.ReportID, r.ReportDate, r.ReportLatitude, r.ReportLongitude, r.Description,
            b.Brand, b.Model,
            o.Fname, o.Lname
     FROM tblreport r
@@ -391,7 +391,7 @@ $recentReports = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <td><?php echo htmlspecialchars($report['ReportDate']); ?></td>
                                 <td><?php echo htmlspecialchars($report['Brand'] . ' ' . $report['Model']); ?></td>
                                 <td><?php echo htmlspecialchars($report['Fname'] . ' ' . $report['Lname']); ?></td>
-                                <td><?php echo htmlspecialchars($report['ReportLocation']); ?></td>
+                                <td><?php echo htmlspecialchars($report['ReportLatitude'] . ', ' . $report['ReportLongitude']); ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

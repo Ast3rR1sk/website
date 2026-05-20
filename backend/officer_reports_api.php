@@ -14,7 +14,9 @@ $sql = "
     SELECT 
         r.ReportID,
         r.ReportDate,
-        r.ReportLocation,
+        r.ReportLatitude,
+        r.ReportLongitude,
+        r.Description,
         b.Brand,
         b.Model,
         CONCAT(o.Fname, ' ', o.Lname) AS OwnerName

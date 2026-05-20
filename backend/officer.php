@@ -296,6 +296,7 @@ if ($_POST['stateChange'] === 'yes') {
         <div class="logo">Bike Registry Officer</div>
         <div class="links">
             <a href="../frontend/index.html">Home</a>
+            <a href="police_bikes.php">All Bikes</a>
             <a href="logout.php">Logout</a>
         </div>
     </nav>

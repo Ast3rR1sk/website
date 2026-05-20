@@ -205,10 +205,6 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
                         <option value="">Select your bike</option>
                     </select>
                 </div>
-                <div class="field">
-                    <label>Report Location</label>
-                    <input name="location" placeholder="e.g. Cheltenham Town Centre">
-                </div>
 
                 <div class="field" style="grid-column: span 2;">
                     <label>Description</label>
@@ -219,8 +215,9 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
                 <div class="field" style="grid-column: span 2;">
                     <label>Last Seen Location</label>
 
-                    <input id="postcodeInput" placeholder="Enter postcode (optional)">
-                    <input id="w3wInput" placeholder="Enter what3words (optional)">
+                    <div class="field">
+                        <input name="location" placeholder="e.g. Cheltenham Town Centre">
+                    </div>
 
                     <button type="button" id="searchLocationBtn" style="margin-top:0.5rem;">
                         Search Location
@@ -266,14 +263,20 @@ function initMap() {
     });
 }
 
-function placeMarker(lat, lng) {
+async function placeMarker(lat, lng) {
     if (marker) map.removeLayer(marker);
 
     marker = L.marker([lat, lng]).addTo(map);
 
     document.getElementById("latitude").value = lat;
     document.getElementById("longitude").value = lng;
+
+    // Auto-fill location field
+    const locationField = document.querySelector("input[name='location']");
+    const readableLocation = await reverseGeocode(lat, lng);
+    locationField.value = readableLocation;
 }
+
 
 /* -----------------------------
    SEARCH POSTCODE / W3W
@@ -318,7 +321,7 @@ async function loadReports() {
     reportList.innerHTML = data.reports.map(r => `
         <li class="report-item" onclick="window.location.href='report_details.php?id=${r.ReportID}'">
             <div class="report-meta">
-                <strong>${r.ReportLocation}</strong>
+                <strong>${r.Brand} ${r.Model}</strong>
                 <span>${new Date(r.ReportDate).toLocaleDateString("en-GB")}</span>
             </div>
         </li>
@@ -349,6 +352,45 @@ async function loadBikeDropdown() {
 }
 
 document.addEventListener("DOMContentLoaded", loadBikeDropdown);
+
+
+document.getElementById("reportForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(document.getElementById("reportForm"));
+
+    const res = await fetch("owner_submit_report_api.php", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+        alert(data.message);
+        return;
+    }
+
+    alert("Report submitted successfully!");
+    loadReports(); // refresh list
+    document.getElementById("reportForm").reset();
+});
+
+async function reverseGeocode(lat, lng) {
+    try {
+        const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+        );
+        const data = await res.json();
+
+        if (data && data.display_name) {
+            return data.display_name;
+        }
+    } catch (e) {
+        console.error("Reverse geocode failed", e);
+    }
+    return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+}
 
 
 </script>

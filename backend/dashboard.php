@@ -90,7 +90,7 @@ $stmt->execute([$user_id]);
 $report_count = (int) $stmt->fetchColumn();
 
 // Recent reports
-$stmt = $pdo->prepare("SELECT r.ReportDate, b.Brand, b.Model, r.ReportLocation FROM tblreport r JOIN tblbike b ON r.BikeID = b.BikeID WHERE b.OwnerID = ? ORDER BY r.ReportDate DESC LIMIT 10");
+$stmt = $pdo->prepare("SELECT r.ReportDate, b.Brand, b.Model, r.ReportLatitude, r.ReportLongitude, r.Description FROM tblreport r JOIN tblbike b ON r.BikeID = b.BikeID WHERE b.OwnerID = ? ORDER BY r.ReportDate DESC LIMIT 10");
 $stmt->execute([$user_id]);
 $reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -485,7 +485,7 @@ $reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <tr>
                                     <td><?php echo htmlspecialchars($report['ReportDate']); ?></td>
                                     <td><?php echo htmlspecialchars($report['Brand'] . ' ' . $report['Model']); ?></td>
-                                    <td><?php echo htmlspecialchars($report['ReportLocation']); ?></td>
+                                    <td><?php echo htmlspecialchars($report['ReportLatitude'] . ', ' . $report['ReportLongitude']); ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
