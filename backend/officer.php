@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_u
    LOAD ALL REPORTS
 ----------------------------------------------------------- */
 $stmt = $pdo->prepare("
-    SELECT r.ReportID, r.ReportDate, r.ReportLocation,
+    SELECT r.ReportID, r.ReportDate, r.ReportLatitude, r.ReportLongitude, Description,
            b.Brand, b.Model,
            o.Fname, o.Lname
     FROM tblreport r
@@ -89,6 +89,20 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute();
 $reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+/* -----------------------------------------------------------
+    LOAD MISSING/URGENT REPORTS (for officer quick view)
+    Matches statuses likely to indicate missing/stolen bikes
+----------------------------------------------------------- */
+$missStmt = $pdo->prepare(
+     "SELECT r.ReportID, r.ReportDate, r.Status, r.ReportLatitude, r.ReportLongitude, r.Description, b.Brand, b.Model
+      FROM tblreport r
+      JOIN tblbike b ON r.BikeID = b.BikeID
+      WHERE LOWER(r.Status) REGEXP ?
+      ORDER BY r.ReportDate DESC"
+);
+$missStmt->execute(['missing|stolen|lost']);
+$missingReports = $missStmt->fetchAll(PDO::FETCH_ASSOC);
 
 /* -----------------------------------------------------------
    LOAD OFFICER'S UPDATES
@@ -107,6 +121,24 @@ $myUpdates = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $report_count = count($reports);
 $update_count = count($myUpdates);
+
+// Fetch ENUM values from tblreport.Status
+$enumStmt = $pdo->query("SHOW COLUMNS FROM tblreport LIKE 'Status'");
+$enumRow = $enumStmt->fetch();
+preg_match("/^enum\((.*)\)$/", $enumRow['Type'], $matches);
+
+$statuses = array_map(function($v) {
+    return trim($v, "'");
+}, explode(",", $matches[1]));
+
+if ($_POST['stateChange'] === 'yes') {
+    $newStatus = $_POST['newStatus'];
+
+    $stmt = $pdo->prepare("UPDATE tblreport SET Status = ? WHERE ReportID = ?");
+    $stmt->execute([$newStatus, $report_id]);
+}
+
+
 ?>
 
 <!DOCTYPE html>
@@ -301,12 +333,43 @@ $update_count = count($myUpdates);
             <div class="stats">
                 <div class="stat">
                     <h3>Available reports</h3>
-                    <p><?php echo $report_count; ?></p>
+                    <p><button id="showReportsBtn" class="nav-button">View reports (<?php echo $report_count; ?>)</button></p>
                 </div>
                 <div class="stat">
                     <h3>My updates</h3>
                     <p><?php echo $update_count; ?></p>
                 </div>
+            </div>
+        </div>
+
+        <!-- Missing reports modal -->
+        <div id="reportsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1200; align-items:center; justify-content:center;">
+            <div style="background:#0f172a; color:#e2e8f0; max-width:1000px; width:95%; max-height:80vh; overflow:auto; border-radius:12px; padding:1rem; box-shadow:0 30px 60px rgba(0,0,0,0.6);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                    <h3 style="margin:0;">Missing / Urgent reports</h3>
+                    <div>
+                        <button id="closeReportsBtn" class="nav-button" style="background:#ef4444;color:#fff;">Close</button>
+                    </div>
+                </div>
+                <?php if (empty($missingReports)): ?>
+                    <p class="muted">No missing or urgent reports found.</p>
+                <?php else: ?>
+                    <div style="display:grid;gap:0.75rem;">
+                        <?php foreach ($missingReports as $mr): ?>
+                            <div style="background:#111827;border:1px solid #1e293b;border-radius:12px;padding:0.85rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                                <div style="flex:1;">
+                                    <strong><?php echo htmlspecialchars($mr['Brand'] . ' ' . $mr['Model']); ?></strong>
+                                    <div class="meta" style="margin-top:0.25rem;">Reported: <?php echo htmlspecialchars(date('j M Y, H:i', strtotime($mr['ReportDate']))); ?> · <?php echo htmlspecialchars($mr['ReportLatitude'] . ', ' . $mr['ReportLongitude']); ?></div>
+                                    <p style="margin-top:0.5rem; color:#cbd5e1;"><?php echo nl2br(htmlspecialchars(substr($mr['Description'],0,200))); ?><?php if (strlen($mr['Description'])>200) echo '...'; ?></p>
+                                </div>
+                                <div style="min-width:160px;text-align:right;">
+                                    <div style="margin-bottom:0.5rem;">Status: <strong><?php echo htmlspecialchars($mr['Status']); ?></strong></div>
+                                    <div><a href="report_details.php?id=<?php echo $mr['ReportID']; ?>" class="nav-button" style="text-decoration:none; display:inline-block;">View details</a></div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -328,6 +391,27 @@ $update_count = count($myUpdates);
                 <div>
                     <label for="description">Description</label>
                     <textarea id="description" name="description" required></textarea>
+                </div>
+                <div>
+                    <label for="stateChange">Does this change the state of the report?</label>
+                    <select id="stateChange" name="stateChange">
+                        <option value="no">No</option>
+                        <option value="yes">Yes</option>
+                    </select>
+                </div>
+                <div id="statusWrapper" style="display:none;">
+                    <label for="newStatus">
+                        New Status 
+                        <span id="currentStatusLabel" style="color:#94a3b8; font-size:0.9rem;"></span>
+                    </label>
+
+                    <select id="newStatus" name="newStatus">
+                        <?php foreach ($statuses as $status): ?>
+                            <option value="<?= htmlspecialchars($status) ?>">
+                                <?= htmlspecialchars($status) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <button type="submit">Submit Update</button>
             </form>
@@ -361,5 +445,64 @@ $update_count = count($myUpdates);
             <?php endif; ?>
         </div>
     </div>
+    <script>
+        const stateChange = document.getElementById("stateChange");
+        const statusWrapper = document.getElementById("statusWrapper");
+        const newStatus = document.getElementById("newStatus");
+        const reportSelect = document.getElementById("report_id");
+        const currentStatusLabel = document.getElementById("currentStatusLabel");
+
+        // Store report statuses in JS
+        const reportStatuses = {
+            <?php foreach ($reports as $r): ?>
+                "<?= $r['ReportID'] ?>": "<?= $r['Status'] ?>",
+            <?php endforeach; ?>
+        };
+
+        stateChange.addEventListener("change", () => {
+            if (stateChange.value === "yes") {
+                statusWrapper.style.display = "block";
+                updateStatusDropdown();
+            } else {
+                statusWrapper.style.display = "none";
+            }
+        });
+
+        reportSelect.addEventListener("change", updateStatusDropdown);
+
+        function updateStatusDropdown() {
+            const reportID = reportSelect.value;
+            if (!reportID) return;
+
+            const currentStatus = reportStatuses[reportID];
+            currentStatusLabel.textContent = `(Current: ${currentStatus})`;
+
+            // Remove current status from dropdown
+            [...newStatus.options].forEach(opt => {
+                opt.hidden = (opt.value === currentStatus);
+            });
+
+            // Auto-select first non-hidden option
+            const firstValid = [...newStatus.options].find(opt => !opt.hidden);
+            if (firstValid) newStatus.value = firstValid.value;
+        }
+        // Modal logic for reports
+        const showReportsBtn = document.getElementById('showReportsBtn');
+        const reportsModal = document.getElementById('reportsModal');
+        const closeReportsBtn = document.getElementById('closeReportsBtn');
+
+        if (showReportsBtn) {
+            showReportsBtn.addEventListener('click', () => {
+                reportsModal.style.display = 'flex';
+            });
+        }
+        if (closeReportsBtn) {
+            closeReportsBtn.addEventListener('click', () => {
+                reportsModal.style.display = 'none';
+            });
+        }
+    </script>        
+
 </body>
 </html>
+
