@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -7,121 +6,64 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-include __DIR__ . '/db_config.php';
+require __DIR__ . '/db_config.php'; // provides $pdo
+
 $user_id = $_SESSION['user_id'];
 $owner_name = htmlspecialchars($_SESSION['owner_name'] ?? 'Owner');
 $messages = [];
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['action']) && $_POST['action'] === 'add_bike') {
-        $mpn = trim($_POST['mpn'] ?? '');
-        $brand = trim($_POST['brand'] ?? '');
-        $model = trim($_POST['model'] ?? '');
-        $type = trim($_POST['type'] ?? '');
-        $wheel_size = trim($_POST['wheel_size'] ?? '');
-        $colour = trim($_POST['colour'] ?? '');
-        $no_gears = trim($_POST['no_gears'] ?? '');
-        $brake_type = trim($_POST['brake_type'] ?? '');
-        $suspension = trim($_POST['suspension'] ?? '');
-        $gender = trim($_POST['gender'] ?? '');
-        $age_group = trim($_POST['age_group'] ?? '');
+/* -----------------------------------------------------------
+   ADD BIKE
+----------------------------------------------------------- */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_bike') {
 
-        if (empty($brand) || empty($model) || empty($type)) {
-            $errors[] = 'Brand, model, and type are required to register a bike.';
-        } else {
-            $wheel_size_value = $wheel_size === '' ? null : $wheel_size;
-            $no_gears_value = $no_gears === '' ? null : intval($no_gears);
+    $mpn = trim($_POST['mpn'] ?? '');
+    $brand = trim($_POST['brand'] ?? '');
+    $model = trim($_POST['model'] ?? '');
+    $type = trim($_POST['type'] ?? '');
+    $wheel_size = trim($_POST['wheel_size'] ?? '');
+    $colour = trim($_POST['colour'] ?? '');
+    $no_gears = trim($_POST['no_gears'] ?? '');
+    $brake_type = trim($_POST['brake_type'] ?? '');
+    $suspension = trim($_POST['suspension'] ?? '');
+    $gender = trim($_POST['gender'] ?? '');
+    $age_group = trim($_POST['age_group'] ?? '');
 
-            $queries = [
-                [
-                    'sql' => 'INSERT INTO tblbike (DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup, OwnerID) VALUES (CURDATE(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    'types' => 'sssssdissssi',
-                    'params' => [$mpn, $brand, $model, $type, $wheel_size_value, $colour, $no_gears_value, $brake_type, $suspension, $gender, $age_group, $user_id]
-                ]
-            ];
+    if (!$brand || !$model || !$type) {
+        $errors[] = 'Brand, model, and type are required.';
+    } else {
+        try {
+            $pdo->beginTransaction();
 
-            $auditResult = db_transactional_queries($conn, $queries, [
-                'actor_type' => 'owner',
-                'actor_id' => $user_id,
-                'action_type' => 'add_bike',
-                'action_description' => "Added bike $brand $model",
-                'affected_table' => 'tblbike',
-                'affected_record_id' => 0
+            $stmt = $pdo->prepare("
+                INSERT INTO tblbike 
+                (DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup, OwnerID)
+                VALUES (CURDATE(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ");
+
+            $stmt->execute([
+                $mpn,
+                $brand,
+                $model,
+                $type,
+                $wheel_size !== '' ? $wheel_size : null,
+                $colour,
+                $no_gears !== '' ? intval($no_gears) : null,
+                $brake_type,
+                $suspension,
+                $gender,
+                $age_group,
+                $user_id
             ]);
 
-            if ($auditResult['success']) {
-                $messages[] = 'Bike has been registered successfully.';
-            } else {
-                $errors[] = 'Failed to register bike: ' . ($auditResult['error'] ?? 'Unknown error');
-            }
-        }
-    }
-
-    if (isset($_POST['action']) && $_POST['action'] === 'add_report') {
-        $bike_id = intval($_POST['bike_id'] ?? 0);
-        $report_date = trim($_POST['report_date'] ?? '');
-        $report_location = trim($_POST['report_location'] ?? '');
-
-        if ($bike_id <= 0 || empty($report_date) || empty($report_location)) {
-            $errors[] = 'Please select a bike and provide a date and location for the report.';
-        } else {
-            $stmt = $conn->prepare("SELECT BikeID FROM tblbike WHERE BikeID = ? AND OwnerID = ?");
-            if ($stmt) {
-                $stmt->bind_param('ii', $bike_id, $user_id);
-                $stmt->execute();
-                $result = $stmt->get_result();
-                if ($result->num_rows === 0) {
-                    $errors[] = 'That bike was not found or does not belong to your account.';
-                } else {
-                    $stmt->close();
-                    $stmt = $conn->prepare("INSERT INTO tblreport (ReportDate, ReportLocation, BikeID) VALUES (?, ?, ?)");
-                    if ($stmt) {
-                        $stmt->bind_param('ssi', $report_date, $report_location, $bike_id);
-                        if ($stmt->execute()) {
-                            $messages[] = 'Report has been created successfully.';
-                        } else {
-                            $errors[] = 'Failed to create report: ' . $stmt->error;
-                        }
-                        $stmt->close();
-                    } else {
-                        $errors[] = 'Database error: ' . $conn->error;
-                    }
-                }
-            } else {
-                $errors[] = 'Database error: ' . $conn->error;
-            }
-        }
-    }
-}
-
-$bikes = [];
-$stmt = $conn->prepare("SELECT BikeID, DateRegistered, MPN, Brand, Model, Type, WheelSize, Colour, NoGears, BrakeType, Suspension, Gender, AgeGroup FROM tblbike WHERE OwnerID = ? ORDER BY DateRegistered DESC");
-if ($stmt) {
-    $stmt->bind_param('i', $user_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    while ($row = $result->fetch_assoc()) {
-        $bikes[] = $row;
-    }
-    $stmt->close();
-}
-
-$reports = [];
-$stmt = $conn->prepare("SELECT r.ReportID, r.ReportDate, r.ReportLocation, b.Brand, b.Model FROM tblreport r JOIN tblbike b ON r.BikeID = b.BikeID WHERE b.OwnerID = ? ORDER BY r.ReportDate DESC");
-if ($stmt) {
-    $stmt->bind_param('i', $user_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    while ($row = $result->fetch_assoc()) {
-        $reports[] = $row;
-    }
-    $stmt->close();
-}
-
-$bike_count = count($bikes);
-$report_count = count($reports);
-?>
+            // Audit log
+            $stmt = $pdo->prepare("
+                INSERT INTO tblauditlog 
+                (OwnerID, AdminID, OfficerID, ActionType, ActionDescription, AffectedTable, AffectedRecordID)
+                VALUES (?, NULL, NULL, 'add_bike', ?, 'tblbike', LAST_INSERT_ID())
+            ");
+            $stmt->execute([$user
 
 <!DOCTYPE html>
 <html lang="en">

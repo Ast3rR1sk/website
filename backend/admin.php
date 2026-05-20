@@ -6,113 +6,115 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'admin') {
     exit;
 }
 
-include __DIR__ . '/db_config.php';
+require __DIR__ . '/db_config.php'; // provides $pdo
+
 $admin_id = $_SESSION['user_id'];
 $admin_name = htmlspecialchars($_SESSION['user_name'] ?? 'Administrator');
 $messages = [];
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add_officer') {
+/* -----------------------------------------------------------
+   ADD OFFICER
+----------------------------------------------------------- */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_officer') {
+
     $email = trim($_POST['email'] ?? '');
     $fname = trim($_POST['fname'] ?? '');
     $lname = trim($_POST['lname'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    if (empty($email) || empty($fname) || empty($lname) || empty($password)) {
+    if (!$email || !$fname || !$lname || !$password) {
         $errors[] = 'All fields are required to add an officer.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Invalid officer email address.';
     } elseif (strlen($password) < 6) {
         $errors[] = 'Officer password must be at least 6 characters long.';
     } else {
-        $stmt = $conn->prepare('SELECT OfficerID FROM tblOfficer WHERE Email = ?');
-        if ($stmt) {
-            $stmt->bind_param('s', $email);
-            $stmt->execute();
-            $stmt->store_result();
-            if ($stmt->num_rows > 0) {
-                $errors[] = 'An officer with that email already exists.';
-            }
-            $stmt->close();
-        }
+        // Check if officer exists
+        $stmt = $pdo->prepare("SELECT OfficerID FROM tblofficer WHERE Email = ?");
+        $stmt->execute([$email]);
 
-        if (empty($errors)) {
+        if ($stmt->fetch()) {
+            $errors[] = 'An officer with that email already exists.';
+        }
+    }
+
+    if (empty($errors)) {
+        try {
+            $pdo->beginTransaction();
+
             $password_hash = password_hash($password, PASSWORD_BCRYPT);
-            $queries = [
-                [
-                    'sql' => 'INSERT INTO tblOfficer (AdminID, Email, Fname, Lname, Password, MustResetPassword) VALUES (?, ?, ?, ?, ?, ?)',
-                    'types' => 'issssi',
-                    'params' => [$admin_id, $email, $fname, $lname, $password_hash, 1]
-                ]
-            ];
 
-            $auditResult = db_transactional_queries($conn, $queries, [
-                'actor_type' => 'admin',
-                'actor_id' => $admin_id,
-                'action_type' => 'create_officer',
-                'action_description' => "Created officer account for $email",
-                'affected_table' => 'tblOfficer',
-                'affected_record_id' => 0
-            ]);
+            // Insert officer
+            $stmt = $pdo->prepare("
+                INSERT INTO tblofficer (AdminID, Email, Fname, Lname, Password, MustResetPassword)
+                VALUES (?, ?, ?, ?, ?, 1)
+            ");
+            $stmt->execute([$admin_id, $email, $fname, $lname, $password_hash]);
 
-            if ($auditResult['success']) {
-                $messages[] = 'Officer account created successfully.';
-            } else {
-                $errors[] = 'Failed to create officer account: ' . ($auditResult['error'] ?? 'Unknown error');
-            }
+            // Audit log
+            $stmt = $pdo->prepare("
+                INSERT INTO tblauditlog 
+                (OwnerID, AdminID, OfficerID, ActionType, ActionDescription, AffectedTable, AffectedRecordID)
+                VALUES (NULL, ?, NULL, 'create_officer', ?, 'tblofficer', LAST_INSERT_ID())
+            ");
+            $stmt->execute([$admin_id, "Created officer account for $email"]);
+
+            $pdo->commit();
+            $messages[] = 'Officer account created successfully.';
+
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            $errors[] = 'Failed to create officer account: ' . $e->getMessage();
         }
     }
 }
 
-$officers = [];
-$stmt = $conn->prepare('SELECT OfficerID, Email, Fname, Lname FROM tblOfficer WHERE AdminID = ? ORDER BY Fname, Lname');
-if ($stmt) {
-    $stmt->bind_param('i', $admin_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    while ($row = $result->fetch_assoc()) {
-        $officers[] = $row;
-    }
-    $stmt->close();
-}
+/* -----------------------------------------------------------
+   LOAD OFFICERS
+----------------------------------------------------------- */
+$stmt = $pdo->prepare("
+    SELECT OfficerID, Email, Fname, Lname
+    FROM tblofficer
+    WHERE AdminID = ?
+    ORDER BY Fname, Lname
+");
+$stmt->execute([$admin_id]);
+$officers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$report_count = 0;
-$stmt = $conn->prepare('SELECT COUNT(*) AS total_reports FROM tblReport');
-if ($stmt) {
-    $stmt->execute();
-    $stmt->bind_result($report_count);
-    $stmt->fetch();
-    $stmt->close();
-}
+/* -----------------------------------------------------------
+   COUNT REPORTS
+----------------------------------------------------------- */
+$stmt = $pdo->query("SELECT COUNT(*) FROM tblreport");
+$report_count = $stmt->fetchColumn();
 
-$bike_count = 0;
-$stmt = $conn->prepare('SELECT COUNT(*) AS total_bikes FROM tblBike');
-if ($stmt) {
-    $stmt->execute();
-    $stmt->bind_result($bike_count);
-    $stmt->fetch();
-    $stmt->close();
-}
+/* -----------------------------------------------------------
+   COUNT BIKES
+----------------------------------------------------------- */
+$stmt = $pdo->query("SELECT COUNT(*) FROM tblbike");
+$bike_count = $stmt->fetchColumn();
 
-$owner_count = 0;
-$stmt = $conn->prepare('SELECT COUNT(*) AS total_owners FROM tblOwner');
-if ($stmt) {
-    $stmt->execute();
-    $stmt->bind_result($owner_count);
-    $stmt->fetch();
-    $stmt->close();
-}
+/* -----------------------------------------------------------
+   COUNT OWNERS
+----------------------------------------------------------- */
+$stmt = $pdo->query("SELECT COUNT(*) FROM tblowner");
+$owner_count = $stmt->fetchColumn();
 
-$recentReports = [];
-$stmt = $conn->prepare('SELECT r.ReportID, r.ReportDate, r.ReportLocation, b.Brand, b.Model, o.Fname, o.Lname FROM tblReport r JOIN tblBike b ON r.BikeID = b.BikeID JOIN tblOwner o ON b.OwnerID = o.OwnerID ORDER BY r.ReportDate DESC LIMIT 10');
-if ($stmt) {
-    $stmt->execute();
-    $result = $stmt->get_result();
-    while ($row = $result->fetch_assoc()) {
-        $recentReports[] = $row;
-    }
-    $stmt->close();
-}
+/* -----------------------------------------------------------
+   RECENT REPORTS
+----------------------------------------------------------- */
+$stmt = $pdo->prepare("
+    SELECT r.ReportID, r.ReportDate, r.ReportLocation,
+           b.Brand, b.Model,
+           o.Fname, o.Lname
+    FROM tblreport r
+    JOIN tblbike b ON r.BikeID = b.BikeID
+    JOIN tblowner o ON b.OwnerID = o.OwnerID
+    ORDER BY r.ReportDate DESC
+    LIMIT 10
+");
+$stmt->execute();
+$recentReports = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>

@@ -6,94 +6,104 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {
     exit;
 }
 
-include __DIR__ . '/db_config.php';
+require __DIR__ . '/db_config.php'; // provides $pdo
 $officer_id = $_SESSION['user_id'];
 
-$stmt = $conn->prepare('SELECT MustResetPassword FROM tblofficer WHERE OfficerID = ?');
-if ($stmt) {
-    $stmt->bind_param('i', $officer_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc();
-    $stmt->close();
-    if ($row && $row['MustResetPassword']) {
-        header('Location: officer_reset_password.php');
-        exit;
-    }
+/* -----------------------------------------------------------
+   CHECK MUST RESET PASSWORD
+----------------------------------------------------------- */
+$stmt = $pdo->prepare("SELECT MustResetPassword FROM tblofficer WHERE OfficerID = ?");
+$stmt->execute([$officer_id]);
+$row = $stmt->fetch();
+
+if ($row && $row['MustResetPassword']) {
+    header('Location: officer_reset_password.php');
+    exit;
 }
 
 $officer_name = htmlspecialchars($_SESSION['user_name'] ?? 'Officer');
 $messages = [];
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add_update') {
+/* -----------------------------------------------------------
+   HANDLE UPDATE SUBMISSION
+----------------------------------------------------------- */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_update') {
+
     $report_id = intval($_POST['report_id'] ?? 0);
     $title = trim($_POST['title'] ?? '');
     $desc = trim($_POST['description'] ?? '');
 
     if ($report_id <= 0 || empty($title) || empty($desc)) {
-        $errors[] = 'Please select a report and provide both title and description for the update.';
+        $errors[] = 'Please select a report and provide both title and description.';
     } else {
-            $stmt = $conn->prepare('SELECT ReportID FROM tblreport WHERE ReportID = ?');
-        if ($stmt) {
-            $stmt->bind_param('i', $report_id);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            if ($result->num_rows === 0) {
-                $errors[] = 'The selected report does not exist.';
-            }
-            $stmt->close();
-        }
+        // Check report exists
+        $stmt = $pdo->prepare("SELECT ReportID FROM tblreport WHERE ReportID = ?");
+        $stmt->execute([$report_id]);
 
-        if (empty($errors)) {
-            $queries = [
-                [
-                    'sql' => 'INSERT INTO tblupdate (UpdateTitle, UpdateDesc, ReportID, OfficerID) VALUES (?, ?, ?, ?)',
-                    'types' => 'ssii',
-                    'params' => [$title, $desc, $report_id, $officer_id]
-                ]
-            ];
-
-            $auditResult = db_transactional_queries($conn, $queries, [
-                'actor_type' => 'officer',
-                'actor_id' => $officer_id,
-                'action_type' => 'create_update',
-                'action_description' => "Created update for report ID $report_id",
-                'affected_table' => 'tblupdate',
-                'affected_record_id' => 0
-            ]);
-
-            if ($auditResult['success']) {
-                $messages[] = 'Update submitted successfully.';
-            } else {
-                $errors[] = 'Failed to submit update: ' . ($auditResult['error'] ?? 'Unknown error');
-            }
+        if (!$stmt->fetch()) {
+            $errors[] = 'The selected report does not exist.';
         }
     }
+
+    if (empty($errors)) {
+        try {
+            $pdo->beginTransaction();
+
+            // Insert update
+            $stmt = $pdo->prepare("
+                INSERT INTO tblupdate (UpdateTitle, UpdateDesc, ReportID, OfficerID)
+                VALUES (?, ?, ?, ?)
+            ");
+            $stmt->execute([$title, $desc, $report_id, $officer_id]);
+
+            // Audit log
+            $stmt = $pdo->prepare("
+                INSERT INTO tblauditlog 
+                (OwnerID, AdminID, OfficerID, ActionType, ActionDescription, AffectedTable, AffectedRecordID)
+                VALUES (NULL, NULL, ?, 'create_update', ?, 'tblupdate', LAST_INSERT_ID())
+            ");
+            $stmt->execute([$officer_id, "Created update for report ID $report_id"]);
+
+            $pdo->commit();
+            $messages[] = 'Update submitted successfully.';
+
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            $errors[] = 'Failed to submit update: ' . $e->getMessage();
+        }
+    }
 }
 
-$reports = [];
-$stmt = $conn->prepare('SELECT r.ReportID, r.ReportDate, r.ReportLocation, b.Brand, b.Model, o.Fname, o.Lname FROM tblReport r JOIN tblBike b ON r.BikeID = b.BikeID JOIN tblOwner o ON b.OwnerID = o.OwnerID ORDER BY r.ReportDate DESC');
-if ($stmt) {
-    $stmt->execute();
-    $result = $stmt->get_result();
-    while ($row = $result->fetch_assoc()) {
-        $reports[] = $row;
-    }
-    $stmt->close();
-}
+/* -----------------------------------------------------------
+   LOAD ALL REPORTS
+----------------------------------------------------------- */
+$stmt = $pdo->prepare("
+    SELECT r.ReportID, r.ReportDate, r.ReportLocation,
+           b.Brand, b.Model,
+           o.Fname, o.Lname
+    FROM tblreport r
+    JOIN tblbike b ON r.BikeID = b.BikeID
+    JOIN tblowner o ON b.OwnerID = o.OwnerID
+    ORDER BY r.ReportDate DESC
+");
+$stmt->execute();
+$reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$myUpdates = [];
-$stmt = $conn->prepare('SELECT u.UpdateID, u.UpdateTitle, u.UpdateDesc, r.ReportDate, b.Brand, b.Model FROM tblUpdate u JOIN tblReport r ON u.ReportID = r.ReportID JOIN tblBike b ON r.BikeID = b.BikeID WHERE u.OfficerID = ? ORDER BY u.UpdateID DESC');
-if ($stmt) {
-    $stmt->bind_param('i', $officer_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    while ($row = $result->fetch_assoc()) {
-        $myUpdates[] = $row;
-    }
-    $stmt->close();
-}
+/* -----------------------------------------------------------
+   LOAD OFFICER'S UPDATES
+----------------------------------------------------------- */
+$stmt = $pdo->prepare("
+    SELECT u.UpdateID, u.UpdateTitle, u.UpdateDesc,
+           r.ReportDate, b.Brand, b.Model
+    FROM tblupdate u
+    JOIN tblreport r ON u.ReportID = r.ReportID
+    JOIN tblbike b ON r.BikeID = b.BikeID
+    WHERE u.OfficerID = ?
+    ORDER BY u.UpdateID DESC
+");
+$stmt->execute([$officer_id]);
+$myUpdates = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $report_count = count($reports);
 $update_count = count($myUpdates);
