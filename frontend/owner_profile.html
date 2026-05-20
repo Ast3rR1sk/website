@@ -172,58 +172,90 @@
     </style>
   </head>
   <body>
-    <section id="profile" class="section active">
-      <div class="card">
-        <h2>Your Profile</h2>
+    <div id="navbar-container"></div>
 
-        <div class="profile-picture-box">
-          <img id="profilePreview" src="default_profile.png" />
-          <input type="file" id="profileImage" accept="image/*" />
-          <button type="button" onclick="uploadProfileImage()">Upload Picture</button>
+    <main class="page-wrapper">
+      <header class="page-header">
+        <div>
+          <h1>Your Profile</h1>
+          <p>
+            Update your account details and profile image. Use the navigation to move between pages.
+          </p>
         </div>
+      </header>
 
-        <form id="profileForm">
-          <label>First Name</label>
-          <input type="text" id="fname" name="fname" />
+      <div class="admin-grid">
+        <section class="panel">
+          <h2>Profile</h2>
+          <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap">
+            <div style="min-width: 120px">
+              <img
+                id="profilePreview"
+                src="../assets/images/fish-blue.png"
+                alt="Profile"
+                style="
+                  width: 120px;
+                  height: 120px;
+                  border-radius: 12px;
+                  object-fit: cover;
+                  display: block;
+                "
+              />
+            </div>
+            <div style="flex: 1">
+              <input type="file" id="profileImage" accept="image/*" />
+              <div style="margin-top: 0.5rem">
+                <button type="button" onclick="uploadProfileImage()">Upload Picture</button>
+              </div>
+            </div>
+          </div>
 
-          <label>Last Name</label>
-          <input type="text" id="lname" name="lname" />
+          <form id="profileForm" style="margin-top: 1rem">
+            <div class="form-group">
+              <label for="fname">First Name</label>
+              <input type="text" id="fname" name="fname" />
+            </div>
+            <div class="form-group">
+              <label for="lname">Last Name</label>
+              <input type="text" id="lname" name="lname" />
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" />
+            </div>
 
-          <label>Email</label>
-          <input type="email" id="email" name="email" />
+            <div id="profileMessage" class="message" style="display: none"></div>
+            <button type="submit">Save Changes</button>
+          </form>
+        </section>
 
-          <button type="submit">Save Changes</button>
-        </form>
+        <section class="panel">
+          <h2>Account</h2>
+          <form id="passwordForm">
+            <div class="form-group">
+              <label for="current_password">Current Password</label>
+              <input type="password" id="current_password" name="current_password" />
+            </div>
+            <div class="form-group">
+              <label for="new_password">New Password</label>
+              <input type="password" id="new_password" name="new_password" />
+            </div>
+            <div id="passwordMessage" class="message" style="display: none"></div>
+            <button type="submit">Change Password</button>
+          </form>
+
+          <div style="margin-top: 1.5rem">
+            <h3>Your Bikes</h3>
+            <div id="bikeList" class="small-text" style="margin-top: 0.5rem">Loading…</div>
+            <h3 style="margin-top: 1rem">Recent Reports</h3>
+            <div id="reportList" class="small-text" style="margin-top: 0.5rem">Loading…</div>
+          </div>
+        </section>
       </div>
-    </section>
+    </main>
+
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/menubar.js"></script>
+    <script src="../assets/js/dashboard.js"></script>
   </body>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', loadProfile);
-
-    async function loadProfile() {
-      const res = await fetch('../backend/owner_profile_api.php');
-      const data = await res.json();
-
-      if (data.success) {
-        document.getElementById('fname').value = data.user.Fname;
-        document.getElementById('lname').value = data.user.Lname;
-        document.getElementById('email').value = data.user.Email;
-      }
-    }
-
-    document.getElementById('profileForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const formData = new FormData(e.target);
-
-      const res = await fetch('../backend/owner_profile_api.php', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const data = await res.json();
-      document.getElementById('message').innerText = data.message;
-    });
-  </script>
 </html>
