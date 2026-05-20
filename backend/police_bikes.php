@@ -61,10 +61,11 @@ $bikes = $stmt->fetchAll(PDO::FETCH_ASSOC);
           </tr>
         </thead>
         <tbody>
-          <?php foreach ($bikes as $b):
+            <?php foreach ($bikes as $b):
               $status = $b['ReportStatus'];
-              $isMissing = ($status && preg_match('/missing|lost|stolen/i', $status));
-          ?>
+              // If there is a report status at all, show Reported Missing = YES
+              $isMissing = !empty($status);
+            ?>
             <tr>
               <td><strong><?php echo htmlspecialchars($b['Brand'] . ' ' . $b['Model']); ?></strong><br><span class="muted">MPN: <?php echo htmlspecialchars($b['MPN'] ?? '—'); ?> · Colour: <?php echo htmlspecialchars($b['Colour'] ?? '—'); ?></span></td>
               <td><?php echo htmlspecialchars($b['Fname'] . ' ' . $b['Lname']); ?></td>
