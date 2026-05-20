@@ -4,40 +4,73 @@ body {
   font-family: 'Obidee Sans';
 }
 
+#nav-bg {
+  --nav-bg: #16318c;
+  --nav-button-bg: #ffffff;
+  --nav-button-fore: #0f172a;
+}
+
 .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #e7e9ec;
-  padding: 0.75rem 1.5rem;
-  font-size: 1.5rem;
-}
-
-.navbar a {
-  color: #726da8;
-  text-decoration: none;
-  margin: 0 0.5rem;
-  padding: 0.5rem 1rem;
-}
-
-.navbar a:hover {
-  background-color: #575757;
-  border-radius: 4px;
+  background: var(--nav-bg);
+  padding: 0.85rem 1.5rem;
+  gap: 1rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 
 .navbar .logo {
-  color: #726da8;
-  font-size: 2rem;
-  font-weight: bold;
+  color: var(--nav-button-bg);
+  font-size: 1.5rem;
+  font-weight: 800;
 }
 
 .navbar .links {
   display: flex;
+  gap: 0.75rem;
+  align-items: center;
 }
 
-.active {
-  background-color: #a0d2db;
-  border-radius: 4px;
+.navbar .links a {
+  display: inline-block;
+  background: var(--nav-button-bg);
+  color: var(--nav-button-fore);
+  padding: 0.7rem 1.1rem;
+  border-radius: 18px;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.navbar .links a.active {
+  outline: 3px solid rgba(255, 255, 255, 0.12);
+}
+
+.navbar .links a:hover {
+  transform: translateY(-2px);
+}
+
+.profile-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--nav-button-bg);
+  color: var(--nav-button-fore);
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--nav-button-bg);
+  font-size: 1.5rem;
+  cursor: pointer;
 }
 
 @media (max-width: 768px) {
@@ -45,7 +78,7 @@ body {
     flex-direction: column;
     display: none;
     width: 100%;
-    background-color: #333;
+    background: var(--nav-bg);
   }
 
   .navbar .links.show {
@@ -54,11 +87,6 @@ body {
 
   .menu-toggle {
     display: block;
-    background: none;
-    border: none;
-    color: white;
-    font-size: 1.5rem;
-    cursor: pointer;
   }
 }
 

@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      // show links depending on user type
       switch (data.user_type) {
         case 'owner':
           showOwnerLinks();
@@ -95,6 +96,35 @@ document.addEventListener('DOMContentLoaded', () => {
         default:
           showDefaultLinks();
       }
+
+      // append profile icon for logged-in users
+      const profileIcon = document.createElement('div');
+      profileIcon.className = 'profile-icon';
+      profileIcon.textContent = '👤';
+      profileIcon.title = 'Profile';
+      profileIcon.style.marginLeft = '0.75rem';
+
+      if (data.user_type === 'owner') {
+        profileIcon.onclick = () => {
+          window.location.href = inBackend ? 'owner_profile.php' : '../frontend/owner_profile.html';
+        };
+      } else if (data.user_type === 'admin') {
+        profileIcon.onclick = () => {
+          window.location.href = inBackend ? 'admin.php' : '../frontend/admin.html';
+        };
+      } else if (data.user_type === 'officer') {
+        profileIcon.onclick = () => {
+          window.location.href = inBackend ? 'officer.php' : '../backend/officer.php';
+        };
+      } else {
+        profileIcon.onclick = () => {
+          /* fallback to home */ window.location.href = inBackend
+            ? '../frontend/index.html'
+            : 'index.html';
+        };
+      }
+
+      nav.appendChild(profileIcon);
     })
     .catch(() => {
       showDefaultLinks();
