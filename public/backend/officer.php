@@ -448,6 +448,7 @@ if (isset($_POST['stateChange']) && $_POST['stateChange'] === 'yes') {
     </div>
     <script>
         const stateChange = document.getElementById("stateChange");
+        console.log(stateChange);
         const statusWrapper = document.getElementById("statusWrapper");
         const newStatus = document.getElementById("newStatus");
         const reportSelect = document.getElementById("report_id");
