@@ -131,7 +131,7 @@ $statuses = array_map(function($v) {
     return trim($v, "'");
 }, explode(",", $matches[1]));
 
-if ($_POST['stateChange'] === 'yes') {
+if (isset($_POST['stateChange']) && $_POST['stateChange'] === 'yes') {
     $newStatus = $_POST['newStatus'];
 
     $stmt = $pdo->prepare("UPDATE tblreport SET Status = ? WHERE ReportID = ?");
@@ -464,8 +464,10 @@ if ($_POST['stateChange'] === 'yes') {
             if (stateChange.value === "yes") {
                 statusWrapper.style.display = "block";
                 updateStatusDropdown();
+                console.log("yes");
             } else {
                 statusWrapper.style.display = "none";
+                console.log("no");
             }
         });
 
