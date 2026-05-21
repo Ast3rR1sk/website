@@ -101,7 +101,7 @@ $missStmt = $pdo->prepare(
       WHERE LOWER(r.Status) REGEXP ?
       ORDER BY r.ReportDate DESC"
 );
-$missStmt->execute(['missing|stolen|lost']);
+$missStmt->execute(['Submitted']);
 $missingReports = $missStmt->fetchAll(PDO::FETCH_ASSOC);
 
 /* -----------------------------------------------------------
