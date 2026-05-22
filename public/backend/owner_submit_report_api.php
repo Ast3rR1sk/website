@@ -8,15 +8,12 @@
  * and returns JSON success/failure messages.
  */
 
-session_start();
-require __DIR__ . '/db_config.php';
+require __DIR__ . '/auth.php';
+require_api_role('owner');
 
 header('Content-Type: application/json');
 
-if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Not logged in']);
-    exit;
-}
+require __DIR__ . '/db_config.php';
 
 $user_id = $_SESSION['user_id'];
 

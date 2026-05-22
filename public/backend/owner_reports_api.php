@@ -6,15 +6,12 @@
  * Returns JSON list of reports belonging to the authenticated owner.
  */
 
-session_start();
+require __DIR__ . '/auth.php';
+require_api_role('owner');
+
 header("Content-Type: application/json");
 
 require 'db_config.php';
-
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
-    echo json_encode(["success" => false, "message" => "Not authorised"]);
-    exit;
-}
 
 $ownerID = $_SESSION['user_id']; // FIXED
 

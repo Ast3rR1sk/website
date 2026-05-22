@@ -7,17 +7,11 @@
  * Provides GET (list) and POST (add/delete) actions and returns JSON.
  */
 
-session_start();
-header('Content-Type: application/json');
+$require_auth = __DIR__ . '/auth.php';
+require $require_auth;
+require_api_role('admin');
 
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'admin') {
-    http_response_code(401);
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unauthorized. Please log in as an administrator.'
-    ]);
-    exit;
-}
+header('Content-Type: application/json');
 
 require __DIR__ . '/db_config.php'; // now provides $pdo (PDO)
 $admin_id = $_SESSION['user_id'];

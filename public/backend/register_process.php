@@ -9,6 +9,7 @@
  */
 
 require __DIR__ . '/db_config.php'; // provides $pdo
+require_once __DIR__ . '/db_handler.php'; // helper functions (e.g. db_email_exists)
 
 // Keep errors logged but not displayed
 ini_set('display_errors', '0');
@@ -79,11 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Check if email already exists (PDO)
-    $stmt = $pdo->prepare("SELECT OwnerID FROM tblowner WHERE Email = ?");
-    $stmt->execute([$email]);
-
-    if ($stmt->fetch()) {
+    // Check if email already exists (centralized helper)
+    if (db_email_exists($pdo, $email, 'tblowner')) {
         echo json_encode(['success' => false, 'message' => 'Email already registered']);
         exit;
     }

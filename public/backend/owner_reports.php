@@ -5,11 +5,8 @@
  * Page/backend script for listing owner-submitted reports.
  * Returns HTML or JSON depending on usage; used by owner dashboard.
  */
-session_start();
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
-    header('Location: ../frontend/login.html');
-    exit;
-}
+require __DIR__ . '/auth.php';
+require_role('owner');
 ?>
 <!DOCTYPE html>
 <html lang="en">

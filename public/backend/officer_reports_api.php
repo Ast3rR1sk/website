@@ -7,17 +7,14 @@
  * Requires an authenticated `officer` session.
  */
 
-session_start();
-header("Content-Type: application/json");
+require __DIR__ . '/auth.php';
+require_api_role('officer');
 
-require __DIR__ . "/db_config.php";
+header('Content-Type: application/json');
 
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {
-    echo json_encode(["success" => false, "message" => "Not authorised"]);
-    exit;
-}
+require __DIR__ . '/db_config.php';
 
-$sql = "
+$officerID = $_SESSION['user_id'];
     SELECT 
         r.ReportID,
         r.ReportDate,

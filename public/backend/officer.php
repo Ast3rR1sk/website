@@ -1,5 +1,4 @@
 <?php
-<?php
 
 /**
  * officer.php
@@ -8,15 +7,11 @@
  * officer-specific views and data required by the officer frontend.
  */
 
-session_start();
-
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {
-    header('Location: ../frontend/login.html');
-    exit;
-}
+require __DIR__ . '/auth.php';
+require_role('officer');
 
 require __DIR__ . '/db_config.php'; // provides $pdo
-$officer_id = $_SESSION['user_id'];
+ $officer_id = $_SESSION['user_id'];
 
 /* -----------------------------------------------------------
    CHECK MUST RESET PASSWORD

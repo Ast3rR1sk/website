@@ -1,10 +1,6 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['user_id'])) {
-    header('Location: ../frontend/login.html');
-    exit;
-}
+require __DIR__ . '/auth.php';
+require_role(['owner','admin','officer']);
 
 require __DIR__ . '/db_config.php'; // provides $pdo
 
@@ -33,6 +29,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_b
     if (!$brand || !$model || !$type) {
         $errors[] = 'Brand, model, and type are required.';
     } else {
+        // Prevent creating a bike with an MPN that already exists
+        if ($mpn !== '') {
+            $chk = $pdo->prepare("SELECT BikeID FROM tblbike WHERE LOWER(MPN) = LOWER(?) LIMIT 1");
+            $chk->execute([$mpn]);
+            if ($chk->fetch()) {
+                $errors[] = 'A bike with that MPN already exists.';
+            }
+        }
+
+        if (empty($errors)) {
         try {
             $pdo->beginTransaction();
 
@@ -71,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_b
         } catch (Throwable $e) {
             $pdo->rollBack();
             $errors[] = 'Failed to add bike: ' . $e->getMessage();
+        }
         }
     }
 }

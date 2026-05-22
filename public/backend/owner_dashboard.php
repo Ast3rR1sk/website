@@ -6,12 +6,8 @@
  * Frontend dashboard for owners. Verifies the owner session and loads
  * the interactive dashboard UI and supporting scripts/styles.
  */
-
-session_start();
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
-    header("Location: login.html");
-    exit;
-}
+require __DIR__ . '/auth.php';
+require_role('owner');
 ?>
 
 <!DOCTYPE html>

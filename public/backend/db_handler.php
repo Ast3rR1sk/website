@@ -12,6 +12,33 @@
  */
 
 /**
+ * Check whether an email already exists in a table.
+ *
+ * This helper centralizes the email-exists check to avoid duplicated
+ * query logic in registration code paths. For safety, only a small set
+ * of allowed tables is permitted to prevent SQL injection via table name.
+ *
+ * @param PDO $pdo
+ * @param string $email
+ * @param string $table
+ * @param string $column
+ * @return bool
+ * @throws InvalidArgumentException
+ */
+function db_email_exists(PDO $pdo, string $email, string $table = 'tblowner', string $column = 'Email'): bool
+{
+    $allowedTables = ['tblowner', 'tbladmin', 'tblofficer'];
+    if (!in_array($table, $allowedTables, true)) {
+        throw new InvalidArgumentException('Invalid table specified for email check.');
+    }
+
+    $sql = "SELECT 1 FROM {$table} WHERE {$column} = ? LIMIT 1";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$email]);
+    return (bool)$stmt->fetchColumn();
+}
+
+/**
  * Validate query structure
  */
 function db_validate_query(array $query): void

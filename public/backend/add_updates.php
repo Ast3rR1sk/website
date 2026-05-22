@@ -7,13 +7,12 @@
  * `reportID`, `message` and author context. Returns JSON success/error.
  */
 
-session_start();
-require 'db.php';
+require __DIR__ . '/auth.php';
+require_api_role('officer');
 
-if ($_SESSION['user_type'] !== 'officer') {
-    echo json_encode(["success" => false, "message" => "Not authorised"]);
-    exit;
-}
+header('Content-Type: application/json');
+
+require __DIR__ . '/db_config.php';
 
 $reportID = $_POST['reportID'];
 $title = $_POST['title'];

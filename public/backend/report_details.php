@@ -7,8 +7,8 @@
  * associated bike data and updates. Ensures the logged-in owner
  * has access to the requested report.
  */
-
-session_start();
+require __DIR__ . '/auth.php';
+require_role('owner');
 
 require __DIR__ . '/db_config.php';
 
@@ -37,10 +37,10 @@ if (!$report) {
 }
 
 // Ensure the logged-in user is the owner of the bike
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner' || !isset($_SESSION['user_id']) || intval($_SESSION['user_id']) !== intval($report['OwnerID'])) {
-    http_response_code(403);
-    echo "Forbidden. You don't have access to this report.";
-    exit;
+if (!isset($_SESSION['user_id']) || intval($_SESSION['user_id']) !== intval($report['OwnerID'])) {
+  http_response_code(403);
+  echo "Forbidden. You don't have access to this report.";
+  exit;
 }
 
 // Fetch updates

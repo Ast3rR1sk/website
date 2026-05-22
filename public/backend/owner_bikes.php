@@ -5,24 +5,18 @@
  * Displays the list of bikes for the currently authenticated owner.
  * Protects access to owner-only pages and prepares data for the view.
  */
-session_start();
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
-    header('Location: ../frontend/login.html');
-    exit;
-}
+
+require __DIR__ . '/auth.php';
+require_role('owner');
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Bikes - Bike Registry</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../assets/css/fonts.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>My Bikes</title>
     <link rel="stylesheet" href="../assets/css/stylesheet.css">
-    <link href="https://fonts.googleapis.com/css2?family=Odibee+Sans&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
     <style>
         :root {
             color-scheme: dark;
@@ -463,14 +457,16 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
 
             bikeList.innerHTML = bikes.map(bike => `
                 <li class="bike-item">
-                    <div class="bike-meta">
-                        <strong>${bike.Brand || 'Unknown'} ${bike.Model || ''}</strong>
-                        <span>${bike.Type || 'Type unavailable'} · ${bike.Colour || 'Colour unavailable'}</span>
-                    </div>
-                    <div class="bike-date">
-                        <span>${formatDate(bike.DateRegistered)}</span>
-                        <div style="margin-top:0.4rem; color:#64748b; font-size:0.95rem;">${bike.MPN ? 'MPN: ' + bike.MPN : ''}</div>
-                    </div>
+                    <a href="owner_bike_edit.php?bike_id=${bike.BikeID}" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; width:100%; text-decoration:none; color:inherit;">
+                        <div class="bike-meta">
+                            <strong>${bike.Brand || 'Unknown'} ${bike.Model || ''}</strong>
+                            <span>${bike.Type || 'Type unavailable'} · ${bike.Colour || 'Colour unavailable'}</span>
+                        </div>
+                        <div class="bike-date">
+                            <span>${formatDate(bike.DateRegistered)}</span>
+                            <div style="margin-top:0.4rem; color:#64748b; font-size:0.95rem;">${bike.MPN ? 'MPN: ' + bike.MPN : ''}</div>
+                        </div>
+                    </a>
                 </li>
             `).join('');
         }

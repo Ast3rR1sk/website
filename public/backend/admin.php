@@ -1,5 +1,4 @@
 <?php
-<?php
 
 /**
  * admin.php
@@ -8,12 +7,8 @@
  * Protects access to admin-only pages and initializes admin context.
  */
 
-session_start();
-
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'admin') {
-    header('Location: ../frontend/login.html');
-    exit;
-}
+require __DIR__ . '/auth.php';
+require_role('admin');
 
 require __DIR__ . '/db_config.php'; // provides $pdo
 

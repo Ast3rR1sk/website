@@ -6,12 +6,8 @@
  * Officer-facing page that lists all reports. Verifies officer session
  * and loads client-side scripts which call `officer_reports_api.php`.
  */
-
-session_start();
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {
-    header("Location: login.html");
-    exit;
-}
+require __DIR__ . '/auth.php';
+require_role('officer');
 ?>
 
 <!DOCTYPE html>

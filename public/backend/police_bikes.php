@@ -6,13 +6,8 @@
  * Shared police/officer admin page for viewing bikes, reports and filters.
  * Protects access for `officer` and `admin` user types.
  */
-
-session_start();
-
-if (!isset($_SESSION['user_type']) || !in_array($_SESSION['user_type'], ['officer','admin'])) {
-    header('Location: ../frontend/login.html');
-    exit;
-}
+require __DIR__ . '/auth.php';
+require_role(['officer', 'admin']);
 
 require __DIR__ . '/db_config.php'; // provides $pdo
 

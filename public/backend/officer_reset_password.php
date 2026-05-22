@@ -6,13 +6,9 @@
  * Allows an officer to reset their password when `MustResetPassword` is set.
  * Validates input, updates password and records an audit log.
  */
-
-session_start();
-
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {
-    header('Location: ../frontend/login.html');
-    exit;
-}
+$require_path = __DIR__ . '/auth.php';
+require $require_path;
+require_role('officer');
 
 require __DIR__ . '/db_config.php'; // provides $pdo (PDO)
 require __DIR__ . '/db_handler.php'; // you already use db_transactional_queries
