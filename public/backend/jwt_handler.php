@@ -13,10 +13,9 @@ class JWTHandler
     private $refresh_token_expiry = 604800; // 7 days
     private $inactivity_timeout = 900; // 15 minutes in seconds
 
-    public function __construct($secret_key = null)
+    public function __construct()
     {
-        // In production, use environment variable for secret key
-        $this->secret_key = $secret_key ?? 'your-super-secret-key-change-in-production-' . date('Y');
+        $this->secret_key = $_ENV['JWT_SECRET'];
     }
 
     /**
