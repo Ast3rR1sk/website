@@ -52,16 +52,7 @@ $updates = $uStmt->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Report #<?php echo htmlspecialchars($report['ReportID']); ?> — Bike Registry</title>
-    <link rel="stylesheet" href="../assets/css/stylesheet.css">
-    <style>
-      .container { max-width:1100px; margin:2rem auto; padding:1rem; }
-      .panel { background: #fff; padding:1.25rem; border-radius:14px; box-shadow:0 18px 40px rgba(0,0,0,0.06); color:#0f172a; }
-      .muted { color:#64748b; }
-      .updates { margin-top:1rem; display:grid; gap:0.75rem; }
-      .update { padding:0.9rem; border-radius:12px; background:#f8fafc; border:1px solid #e2e8f0; }
-      .update h4 { margin:0 0 0.5rem 0; }
-      .meta { font-size:0.9rem; color:#475569; }
-    </style>
+    <link rel="stylesheet" href="../assets/css/all.css">
   </head>
   <body>
     <div id="navbar-container"></div>

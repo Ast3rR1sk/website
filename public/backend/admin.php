@@ -11,154 +11,8 @@ require __DIR__ . '/db_config.php'; // provides $pdo
 $admin_id = $_SESSION['user_id'];
 $admin_name = htmlspecialchars($_SESSION['user_name'] ?? 'Administrator');
 $messages = [];
-$errors = [];
-
-/* -----------------------------------------------------------
-   ADD OFFICER
------------------------------------------------------------ */
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_officer') {
-
-    $email = trim($_POST['email'] ?? '');
-    $fname = trim($_POST['fname'] ?? '');
-    $lname = trim($_POST['lname'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    if (!$email || !$fname || !$lname || !$password) {
-        $errors[] = 'All fields are required to add an officer.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Invalid officer email address.';
-    } elseif (strlen($password) < 6) {
-        $errors[] = 'Officer password must be at least 6 characters long.';
-    } else {
-        // Check if officer exists
-        $stmt = $pdo->prepare("SELECT OfficerID FROM tblofficer WHERE Email = ?");
-        $stmt->execute([$email]);
-
-        if ($stmt->fetch()) {
-            $errors[] = 'An officer with that email already exists.';
-        }
-    }
-
-    if (empty($errors)) {
-        try {
-            $pdo->beginTransaction();
-
-            $password_hash = password_hash($password, PASSWORD_BCRYPT);
-
-            // Insert officer
-            $stmt = $pdo->prepare("
-                INSERT INTO tblofficer (AdminID, Email, Fname, Lname, Password, MustResetPassword)
-                VALUES (?, ?, ?, ?, ?, 1)
-            ");
-            $stmt->execute([$admin_id, $email, $fname, $lname, $password_hash]);
-
-            // Audit log
-            $stmt = $pdo->prepare("
-                INSERT INTO tblauditlog 
-                (OwnerID, AdminID, OfficerID, ActionType, ActionDescription, AffectedTable, AffectedRecordID)
-                VALUES (NULL, ?, NULL, 'create_officer', ?, 'tblofficer', LAST_INSERT_ID())
-            ");
-            $stmt->execute([$admin_id, "Created officer account for $email"]);
-
-            $pdo->commit();
-            $messages[] = 'Officer account created successfully.';
-
-        } catch (Throwable $e) {
-            $pdo->rollBack();
-            $errors[] = 'Failed to create officer account: ' . $e->getMessage();
-        }
-    }
-}
-
-/* -----------------------------------------------------------
-   LOAD OFFICERS
------------------------------------------------------------ */
-$stmt = $pdo->prepare("
-    SELECT OfficerID, Email, Fname, Lname
-    FROM tblofficer
-    WHERE AdminID = ?
-    ORDER BY Fname, Lname
-");
-$stmt->execute([$admin_id]);
-$officers = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-/* -----------------------------------------------------------
-   COUNT REPORTS
------------------------------------------------------------ */
-$stmt = $pdo->query("SELECT COUNT(*) FROM tblreport");
-$report_count = $stmt->fetchColumn();
-
-/* -----------------------------------------------------------
-   COUNT BIKES
------------------------------------------------------------ */
-$stmt = $pdo->query("SELECT COUNT(*) FROM tblbike");
-$bike_count = $stmt->fetchColumn();
-
-/* -----------------------------------------------------------
-   COUNT OWNERS
------------------------------------------------------------ */
-$stmt = $pdo->query("SELECT COUNT(*) FROM tblowner");
-$owner_count = $stmt->fetchColumn();
-
-/* -----------------------------------------------------------
-   RECENT REPORTS
------------------------------------------------------------ */
-$stmt = $pdo->prepare("
-    SELECT r.ReportID, r.ReportDate, r.ReportLatitude, r.ReportLongitude, r.Description,
-           b.Brand, b.Model,
-           o.Fname, o.Lname
-    FROM tblreport r
-    JOIN tblbike b ON r.BikeID = b.BikeID
-    JOIN tblowner o ON b.OwnerID = o.OwnerID
-    ORDER BY r.ReportDate DESC
-    LIMIT 10
-");
-$stmt->execute();
-$recentReports = $stmt->fetchAll(PDO::FETCH_ASSOC);
-?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel - Bike Registry</title>
-    <link rel="stylesheet" href="../assets/css/stylesheet.css">
-    <style>
-        body {
-            background-color: #0f1a2a;
-            color: #edf2f7;
-            font-family: 'Poppins', sans-serif;
-            margin: 0;
-            min-height: 100vh;
-        }
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 2rem;
-            background-color: #12213e;
-        }
-        .logo {
-            font-size: 1.5rem;
-            color: #7dd3fc;
-            font-weight: 700;
-        }
-        .links a {
-            color: #edf2f7;
-            margin-left: 1rem;
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .links a:hover {
-            color: #7dd3fc;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-        .page-header {
+    <link rel="stylesheet" href="../assets/css/all.css">
+</head>
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -217,6 +71,10 @@ $recentReports = $stmt->fetchAll(PDO::FETCH_ASSOC);
             background: #0f1627;
             color: #edf2f7;
             border: 1px solid #1d2b4a;
+            border-radius: 14px;
+            font-size: 15px;
+        }
+        
             border-radius: 14px;
             font: inherit;
         }

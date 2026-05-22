@@ -81,18 +81,7 @@ $bikes = $stmt->fetchAll(PDO::FETCH_ASSOC);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>All Bikes — Police View</title>
-  <link rel="stylesheet" href="../assets/css/stylesheet.css">
-  <style>
-    .container{max-width:1200px;margin:2rem auto;padding:1rem}
-    .panel{background:#0f172a;color:#e2e8f0;padding:1.25rem;border-radius:12px}
-    table{width:100%;border-collapse:collapse;margin-top:1rem}
-    th,td{padding:0.75rem;border-bottom:1px solid #1e293b;text-align:left}
-    th{color:#a5b4fc}
-    .badge{display:inline-block;padding:0.35rem 0.6rem;border-radius:999px;font-weight:700}
-    .missing{background:#ef4444;color:#fff}
-    .ok{background:#10b981;color:#fff}
-    .none{background:#6b7280;color:#fff}
-  </style>
+  <link rel="stylesheet" href="../assets/css/all.css">
 </head>
 <body>
   <div id="navbar-container"></div>

@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {
 <html>
 <head>
     <title>Officer – All Reports</title>
-    <link rel="stylesheet" href="../assets/css/officer_reports.css">
+    <link rel="stylesheet" href="../assets/css/all.css">
 </head>
 <body>
 
