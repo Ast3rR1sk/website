@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * register_process.php
+ *
+ * Handles owner registration via POST requests. Validates input,
+ * hashes passwords and inserts a new owner record into `tblowner`.
+ * Returns JSON success/error responses for the frontend.
+ */
+
 require __DIR__ . '/db_config.php'; // provides $pdo
 
 // Keep errors logged but not displayed

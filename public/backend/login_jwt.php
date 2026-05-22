@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * login_jwt.php
+ *
+ * Handles login and issues JWT access + refresh tokens. Stores refresh
+ * tokens in the database and returns JSON containing both tokens.
+ */
+
 header('Content-Type: application/json');
 session_start();
 

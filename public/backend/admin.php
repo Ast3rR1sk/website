@@ -1,4 +1,13 @@
 <?php
+<?php
+
+/**
+ * admin.php
+ *
+ * Admin dashboard entry point managing administrators' sessions and views.
+ * Protects access to admin-only pages and initializes admin context.
+ */
+
 session_start();
 
 if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'admin') {

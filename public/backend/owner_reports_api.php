@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * owner_reports_api.php
+ *
+ * Returns JSON list of reports belonging to the authenticated owner.
+ */
+
 session_start();
 header("Content-Type: application/json");
 

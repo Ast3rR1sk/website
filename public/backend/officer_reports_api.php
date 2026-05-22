@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * officer_reports_api.php
+ *
+ * API endpoint returning a JSON list of reports for officers.
+ * Requires an authenticated `officer` session.
+ */
+
 session_start();
 header("Content-Type: application/json");
 

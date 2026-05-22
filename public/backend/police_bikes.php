@@ -1,4 +1,12 @@
 <?php
+
+/**
+ * police_bikes.php
+ *
+ * Shared police/officer admin page for viewing bikes, reports and filters.
+ * Protects access for `officer` and `admin` user types.
+ */
+
 session_start();
 
 if (!isset($_SESSION['user_type']) || !in_array($_SESSION['user_type'], ['officer','admin'])) {

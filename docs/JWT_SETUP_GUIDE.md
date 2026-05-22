@@ -1,5 +1,7 @@
 # JWT OAuth Authentication Setup Guide
 
+> File: docs/JWT_SETUP_GUIDE.md — notes for JWT token and refresh token setup.
+
 ## Overview
 
 This guide covers the implementation of JWT (JSON Web Token) authentication with OAuth-style functionality and automatic logout after 15 minutes of inactivity.

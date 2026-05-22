@@ -1,3 +1,10 @@
+/**
+ * menubar.js
+ *
+ * Simple mobile menubar toggle behavior: opens and closes the
+ * navigation linkset and ensures it collapses after a selection.
+ */
+
 document.addEventListener('DOMContentLoaded', () => {
   const toggleButton = document.getElementById('menubar');
   const links = document.getElementById('linkset');

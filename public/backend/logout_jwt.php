@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * logout_jwt.php
+ *
+ * Logs out a JWT-based session by invalidating or deleting refresh tokens
+ * and returning a JSON success response.
+ */
+
 header('Content-Type: application/json');
 
 require __DIR__ . '/token_middleware.php';

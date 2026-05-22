@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * owner_profile_api.php
+ *
+ * API endpoint for retrieving and updating owner profile information.
+ * Responds with JSON and expects authenticated requests from the owner frontend.
+ */
+
 session_start();
 header("Content-Type: application/json");
 

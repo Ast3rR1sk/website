@@ -1,4 +1,12 @@
 <?php
+
+/**
+ * officer_reset_password.php
+ *
+ * Allows an officer to reset their password when `MustResetPassword` is set.
+ * Validates input, updates password and records an audit log.
+ */
+
 session_start();
 
 if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {

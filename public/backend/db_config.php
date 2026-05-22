@@ -1,5 +1,18 @@
 <?php
 
+/**
+ * db_config.php
+ *
+ * Database configuration and PDO connection.
+ *
+ * - Loads environment variables via vlucas/phpdotenv.
+ * - Defines DB_* constants used across the application.
+ * - Creates a configured PDO instance available as `$pdo`.
+ *
+ * Security note: Detailed exception messages are output here for
+ * development; in production they should be logged instead.
+ */
+
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 $dotenv = Dotenv\Dotenv::createImmutable(dirname(__DIR__, 2));

@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * refresh_token.php
+ *
+ * Endpoint to refresh JWT access tokens using a long-lived refresh token.
+ * Returns a new access token in JSON on success.
+ */
+
 header('Content-Type: application/json');
 
 require __DIR__ . '/db_config.php';   // provides $pdo

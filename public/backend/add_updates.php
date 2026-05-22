@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * add_updates.php
+ *
+ * Endpoint to append an update/comment to a report. Expects POST with
+ * `reportID`, `message` and author context. Returns JSON success/error.
+ */
+
 session_start();
 require 'db.php';
 

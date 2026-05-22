@@ -1,2 +1,4 @@
+# public/.htaccess
+# Allow public access and route unknown requests to the SPA index.
 Allow from all
 FallbackResource index.html 

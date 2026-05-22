@@ -1,4 +1,10 @@
 <?php
+/**
+ * owner_bikes.php
+ *
+ * Displays the list of bikes for the currently authenticated owner.
+ * Protects access to owner-only pages and prepares data for the view.
+ */
 session_start();
 if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'owner') {
     header('Location: ../frontend/login.html');

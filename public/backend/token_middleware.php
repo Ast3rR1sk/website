@@ -1,6 +1,13 @@
 <?php
 
 /**
+ * token_middleware.php
+ *
+ * Middleware for validating JWT tokens on protected API endpoints.
+ * Use `require 'token_middleware.php'` to enforce authentication.
+ */
+
+/**
  * Token Verification Middleware
  * Check and validate JWT tokens for protected endpoints
  */

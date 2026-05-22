@@ -1,4 +1,13 @@
 <?php
+
+/**
+ * owner_submit_report_api.php
+ *
+ * API endpoint for owners to submit a new report for a bike.
+ * Validates ownership and required fields, inserts a `tblreport` record
+ * and returns JSON success/failure messages.
+ */
+
 session_start();
 require __DIR__ . '/db_config.php';
 

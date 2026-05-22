@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * owner_bikes_api.php
+ *
+ * API for managing an owner's bikes: list, add, update, delete.
+ * Accepts JSON or form input and returns JSON responses.
+ */
+
 session_start();
 header('Content-Type: application/json');
 

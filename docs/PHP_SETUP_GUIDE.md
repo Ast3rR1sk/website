@@ -1,5 +1,7 @@
 # Kate's Aquatics - PHP/MySQL Authentication Setup
 
+> File: docs/PHP_SETUP_GUIDE.md — setup notes for running the PHP/MySQL stack.
+
 ## Files Created
 
 1. **db_config.php** - Database connection configuration

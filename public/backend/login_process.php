@@ -1,5 +1,19 @@
 <?php
 
+/**
+ * login_process.php
+ *
+ * Handles form POST requests for traditional session-based login.
+ *
+ * Flow summary:
+ * 1. Accepts `email` and `password` via POST.
+ * 2. Searches multiple role tables (admin/officer/owner).
+ * 3. Verifies password using `password_verify` and sets PHP session.
+ * 4. Optionally sets a "remember me" cookie.
+ *
+ * Returns JSON with `success`, `message` and optional `redirect`.
+ */
+
 session_start();
 header('Content-Type: application/json');
 

@@ -1,3 +1,11 @@
+/**
+ * nav.js
+ *
+ * Builds and injects the site navigation bar based on the current
+ * authentication status. Fetches `session_status.php` and adapts
+ * displayed links for `owner`, `admin`, `officer`, or anonymous users.
+ */
+
 document.addEventListener('DOMContentLoaded', () => {
   const inBackend = window.location.pathname.includes('/backend/');
   const statusUrl = inBackend ? 'session_status.php' : '../backend/session_status.php';

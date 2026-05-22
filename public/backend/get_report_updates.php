@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * get_report_updates.php
+ *
+ * Returns updates/comments for a report as JSON. Expects `reportID`.
+ */
+
 require 'db.php';
 
 $reportID = $_GET['reportID'];

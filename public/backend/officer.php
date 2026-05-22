@@ -1,4 +1,13 @@
 <?php
+<?php
+
+/**
+ * officer.php
+ *
+ * Officer dashboard entry point. Verifies officer session and loads
+ * officer-specific views and data required by the officer frontend.
+ */
+
 session_start();
 
 if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'officer') {

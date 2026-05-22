@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * identify-bike.php
+ *
+ * Sends an uploaded bike image to an external recognition API (Visua)
+ * and returns a normalized JSON response containing brand/model/type info.
+ * This script resizes images server-side as a fallback before uploading.
+ */
 
 header("Content-Type: application/json");
 

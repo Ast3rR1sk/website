@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * admin_officers_api.php
+ *
+ * API for administrators to manage officer accounts and view officers.
+ * Provides GET (list) and POST (add/delete) actions and returns JSON.
+ */
+
 session_start();
 header('Content-Type: application/json');
 

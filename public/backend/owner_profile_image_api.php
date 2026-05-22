@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * owner_profile_image_api.php
+ *
+ * Endpoint to upload and store an owner's profile image in the database.
+ * Accepts multipart/form-data `image` and responds with JSON.
+ */
+
 session_start();
 header("Content-Type: application/json");
 

@@ -1,4 +1,13 @@
 <?php
+
+/**
+ * report_details.php
+ *
+ * Displays detailed information for a single report, including
+ * associated bike data and updates. Ensures the logged-in owner
+ * has access to the requested report.
+ */
+
 session_start();
 
 require __DIR__ . '/db_config.php';

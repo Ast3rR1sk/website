@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * owner_password_api.php
+ *
+ * API endpoint to change or reset an owner's password. Performs input
+ * validation, hashing and updates the owner's record in the database.
+ * Returns JSON responses for success/failure.
+ */
+
 session_start();
 header("Content-Type: application/json");
 

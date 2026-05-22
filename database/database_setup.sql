@@ -1,3 +1,7 @@
+-- database_setup.sql
+-- SQL schema and initial table definitions for the Bike Registry
+-- Run this file to create the required tables and indices.
+
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 

@@ -1,6 +1,17 @@
 <?php
 
 /**
+ * db_handler.php
+ *
+ * Helper functions for database operations and transactional workflows.
+ *
+ * Exported functions:
+ * - `db_validate_query(array $query): void` — ensure query shape is valid.
+ * - `db_transactional_queries(PDO $pdo, array $queries, array $auditData): array`
+ *    — run multiple queries inside a transaction and write an audit log.
+ */
+
+/**
  * Validate query structure
  */
 function db_validate_query(array $query): void

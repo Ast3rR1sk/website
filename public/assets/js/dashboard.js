@@ -1,3 +1,10 @@
+/**
+ * dashboard.js
+ *
+ * Client-side helpers for the owner dashboard: section switching,
+ * data loading (profile, bikes, reports) and profile image upload.
+ */
+
 function showSection(id) {
   document.querySelectorAll('.section').forEach((s) => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');

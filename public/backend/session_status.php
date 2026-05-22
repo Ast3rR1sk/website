@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * session_status.php
+ *
+ * Lightweight endpoint to check whether a user session is active.
+ * Returns JSON with `logged_in` and optionally `user_type`/`user_id`.
+ */
+
 session_start();
 header('Content-Type: application/json');
 
